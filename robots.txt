@@ -2,4 +2,9 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
+User-agent: Googlebot-Image
+Allow: /
+Allow: /favicon.ico
+Allow: /assets/images/
+
 Sitemap: https://rkgitm.markiv.site/sitemap.xml

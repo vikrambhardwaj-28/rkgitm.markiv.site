@@ -31,7 +31,7 @@ function getPublicOrigin(req) {
 
 app.get('/robots.txt', (req, res) => {
   const origin = getPublicOrigin(req);
-  res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${origin}/sitemap.xml\n`);
+  res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /api/\n\nUser-agent: Googlebot-Image\nAllow: /\nAllow: /favicon.ico\nAllow: /assets/images/\n\nSitemap: ${origin}/sitemap.xml\n`);
 });
 
 app.get('/sitemap.xml', (req, res) => {

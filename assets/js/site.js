@@ -446,7 +446,7 @@
 
   function initScrollAnimations() {
     var rules = [
-      { selector: '.ticker-label, .welcome-band h2, .section-title-wrap, .life-carousel-wrap', cls: 'rk-anim-zoom' },
+      { selector: '.ticker-label, .welcome-band h1, .welcome-band h2, .section-title-wrap, .life-carousel-wrap', cls: 'rk-anim-zoom' },
       { selector: '.about-content, .bank-card-navy, .contact-info-card', cls: 'rk-anim-left' },
       { selector: '.about-collage img, .bank-card-red, .form-card', cls: 'rk-anim-right', stagger: true },
       { selector: '.action-card, .program-card, .btech-card, .faculty-card, .faculty-mini-card', cls: 'rk-anim-zoom', stagger: true },
