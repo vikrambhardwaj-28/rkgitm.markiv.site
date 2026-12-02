@@ -148,6 +148,12 @@ app.post('/api/auth/login', async (req, res) => {
       return res.status(400).json({ ok: false, error: 'Role, ID, and Password are required.' });
     }
     const result = await db.login(role, id, password);
+    if (result && result.unclaimed) {
+      return res.status(403).json({
+        ok: false,
+        error: 'Your Roll No. exists in faculty records, but no password is set yet. Please click "Create New Student ID" to claim your account.'
+      });
+    }
     if (!result) {
       return res.status(401).json({ ok: false, error: 'Invalid credentials. Please check your ID and Password.' });
     }
@@ -183,8 +189,8 @@ app.get('/api/students/:rollNo', requireAuth(['student', 'faculty', 'admin']), a
 app.post('/api/students', requireAuth(['faculty', 'admin']), async (req, res) => {
   try {
     const p = req.body || {};
-    if (!p.rollNo || !p.name) {
-      return res.status(400).json({ ok: false, error: 'Roll No. and Student Name are required.' });
+    if (!p.rollNo || !String(p.rollNo).trim()) {
+      return res.status(400).json({ ok: false, error: 'AKTU Roll No. is required.' });
     }
     const result = await db.upsertStudent(p);
     res.json({ ok: true, ...result });
@@ -196,7 +202,8 @@ app.post('/api/students', requireAuth(['faculty', 'admin']), async (req, res) =>
 app.post('/api/subjects/metrics', requireAuth(['faculty', 'admin']), async (req, res) => {
   try {
     const updates = Array.isArray(req.body.updates) ? req.body.updates : [];
-    await db.updateSubjectMetrics(updates);
+    const meta = req.body.meta || null;
+    await db.updateSubjectMetrics(updates, meta);
     res.json({ ok: true, count: updates.length });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
@@ -205,8 +212,8 @@ app.post('/api/subjects/metrics', requireAuth(['faculty', 'admin']), async (req,
 
 app.post('/api/attendance/daily', requireAuth(['faculty', 'admin']), async (req, res) => {
   try {
-    const { subjectCode, attendanceByRoll } = req.body || {};
-    await db.markDailyAttendance(subjectCode, attendanceByRoll);
+    const { subjectCode, attendanceByRoll, meta } = req.body || {};
+    await db.markDailyAttendance(subjectCode, attendanceByRoll, meta);
     res.json({ ok: true });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });

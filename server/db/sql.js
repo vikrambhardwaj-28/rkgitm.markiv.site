@@ -44,6 +44,7 @@ function formatStudentRow(row, subjectRows) {
     feeRef: row.fee_ref || 'Pending Verification',
     hostelType: row.hostel_type || 'Day Scholar',
     bookBankIssued: Number(row.book_bank_issued || 0),
+    accountClaimed: Boolean(row.password_hash),
     subjects
   };
 }
@@ -136,35 +137,14 @@ class SqlRepository {
   }
 
   async seedIfEmpty() {
-    const existing = await this.query('SELECT COUNT(*) AS cnt FROM faculties');
+    const existing = await this.query('SELECT COUNT(*) AS cnt FROM admins');
     if (Number(existing[0].cnt) > 0) return;
 
     const seed = await getSeedDataset();
-    for (const f of seed.faculties) {
-      await this.query(
-        'INSERT INTO faculties (emp_id, password_hash, name, department, designation, email, phone) VALUES (?, ?, ?, ?, ?, ?, ?)',
-        [f.empId, f.passwordHash, f.name, f.department, f.designation, f.email, f.phone]
-      );
-    }
     for (const a of seed.admins) {
       await this.query(
         'INSERT INTO admins (admin_id, password_hash, name, role_title) VALUES (?, ?, ?, ?)',
         [a.adminId, a.passwordHash, a.name, a.roleTitle]
-      );
-    }
-    for (const s of seed.students) {
-      await this.query(
-        'INSERT INTO students (roll_no, password_hash, name, father_name, branch, year, section, semester, email, phone, fee_paid, fee_total, fee_ref, hostel_type, book_bank_issued) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        [s.rollNo, s.passwordHash, s.name, s.fatherName, s.branch, s.year, s.section, s.semester, s.email, s.phone, s.feePaid, s.feeTotal, s.feeRef, s.hostelType, s.bookBankIssued]
-      );
-      for (const code of Object.keys(s.subjects)) {
-        await this.upsertSubjectMetric(s.rollNo, code, s.subjects[code]);
-      }
-    }
-    for (const n of seed.notices) {
-      await this.query(
-        'INSERT INTO notices (title, audience, notice_date, posted_by, body) VALUES (?, ?, ?, ?, ?)',
-        [n.title, n.audience, n.date, n.by, n.body]
       );
     }
   }
@@ -210,12 +190,22 @@ class SqlRepository {
 
   async registerStudent(payload) {
     const cleanRoll = (payload.rollNo || '').trim();
-    const existing = await this.query('SELECT roll_no FROM students WHERE roll_no = ?', [cleanRoll]);
-    if (existing.length > 0) return { conflict: true };
-    const br = payload.branch || 'CSE';
-    const yr = payload.year || '1st Year';
+    const existing = await this.query('SELECT * FROM students WHERE roll_no = ?', [cleanRoll]);
+    if (existing.length > 0 && existing[0].password_hash) return { conflict: true };
+    const br = payload.branch || (existing[0] && existing[0].branch) || 'CSE';
+    const yr = payload.year || (existing[0] && existing[0].year) || '1st Year';
     const feeTotal = yr === '1st Year' ? 109131 : 88631;
     const hash = await bcrypt.hash(payload.password, 8);
+
+    if (existing.length > 0 && !existing[0].password_hash) {
+      const cur = existing[0];
+      await this.query(
+        'UPDATE students SET password_hash = ?, name = ?, father_name = ?, branch = ?, year = ?, section = ?, semester = ?, email = ?, phone = ?, fee_total = ? WHERE roll_no = ?',
+        [hash, payload.name.trim(), (payload.fatherName || cur.father_name || '').trim(), br, yr, payload.section || cur.section || 'A', SEM_MAP[yr] || 'Sem I', (payload.email || cur.email || '').trim(), (payload.phone || cur.phone || '').trim(), cur.fee_total || feeTotal, cleanRoll]
+      );
+      return { user: await this.getStudentByRoll(cleanRoll) };
+    }
+
     await this.query(
       'INSERT INTO students (roll_no, password_hash, name, father_name, branch, year, section, semester, email, phone, fee_paid, fee_total, fee_ref, hostel_type, book_bank_issued) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
       [cleanRoll, hash, payload.name.trim(), (payload.fatherName || '').trim(), br, yr, payload.section || 'A', SEM_MAP[yr] || 'Sem I', (payload.email || '').trim(), (payload.phone || '').trim(), 0, feeTotal, 'Pending Verification', payload.hostelType || 'Day Scholar', 0]
@@ -230,7 +220,9 @@ class SqlRepository {
     const cleanId = (id || '').trim();
     if (role === 'student') {
       const rows = await this.query('SELECT * FROM students WHERE roll_no = ?', [cleanId]);
-      if (!rows.length || !(await bcrypt.compare(password, rows[0].password_hash))) return null;
+      if (!rows.length) return null;
+      if (!rows[0].password_hash) return { unclaimed: true };
+      if (!(await bcrypt.compare(password, rows[0].password_hash))) return null;
       const subRows = await this.query('SELECT * FROM student_subjects WHERE roll_no = ?', [cleanId]);
       return { id: cleanId, user: formatStudentRow(rows[0], subRows) };
     }
@@ -281,10 +273,11 @@ class SqlRepository {
     const existing = await this.query('SELECT * FROM students WHERE roll_no = ?', [roll]);
 
     if (!existing.length) {
-      const hash = await bcrypt.hash(p.password || 'password123', 8);
+      const hash = p.password ? await bcrypt.hash(p.password, 8) : '';
+      const displayName = (p.name && p.name.trim()) ? p.name.trim() : ('Student ' + roll);
       await this.query(
         'INSERT INTO students (roll_no, password_hash, name, father_name, branch, year, section, semester, email, phone, fee_paid, fee_total, fee_ref, hostel_type, book_bank_issued) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        [roll, hash, p.name.trim(), (p.fatherName || '').trim(), branch, year, p.section || 'A', SEM_MAP[year] || 'Sem I', (p.email || '').trim(), (p.phone || '').trim(), Number(p.feePaid || 0), Number(p.feeTotal || defaultFee), (p.feeRef || 'Updated by Faculty').trim(), p.hostelType || 'Day Scholar', Number(p.bookBankIssued || 0)]
+        [roll, hash, displayName, (p.fatherName || '').trim(), branch, year, p.section || 'A', SEM_MAP[year] || 'Sem I', (p.email || '').trim(), (p.phone || '').trim(), Number(p.feePaid || 0), Number(p.feeTotal || defaultFee), (p.feeRef || 'Pending Verification').trim(), p.hostelType || 'Day Scholar', Number(p.bookBankIssued || 0)]
       );
       for (const s of (SUBJECTS_BY_BRANCH[branch] || SUBJECTS_BY_BRANCH.CSE)) {
         await this.upsertSubjectMetric(roll, s.code, { attended: 0, total: 0, sessional1: 0, sessional2: 0, put: 0, ta: 0 });
@@ -294,20 +287,38 @@ class SqlRepository {
 
     const cur = existing[0];
     const newHash = p.password ? await bcrypt.hash(p.password, 8) : cur.password_hash;
+    const nextName = (p.name && p.name.trim()) ? p.name.trim() : cur.name;
     await this.query(
       'UPDATE students SET password_hash = ?, name = ?, father_name = ?, branch = ?, year = ?, section = ?, semester = ?, email = ?, phone = ?, fee_paid = ?, fee_total = ?, fee_ref = ?, hostel_type = ?, book_bank_issued = ? WHERE roll_no = ?',
-      [newHash, p.name.trim(), (p.fatherName !== undefined ? p.fatherName : cur.father_name).trim(), branch, year, p.section || cur.section, SEM_MAP[year] || cur.semester, (p.email !== undefined ? p.email : cur.email).trim(), (p.phone !== undefined ? p.phone : cur.phone).trim(), p.feePaid !== undefined ? Number(p.feePaid) : cur.fee_paid, p.feeTotal !== undefined ? Number(p.feeTotal) : cur.fee_total, p.feeRef !== undefined ? p.feeRef : cur.fee_ref, p.hostelType || cur.hostel_type, p.bookBankIssued !== undefined ? Number(p.bookBankIssued) : cur.book_bank_issued, roll]
+      [newHash, nextName, (p.fatherName !== undefined ? p.fatherName : cur.father_name).trim(), branch, year, p.section || cur.section, SEM_MAP[year] || cur.semester, (p.email !== undefined ? p.email : cur.email).trim(), (p.phone !== undefined ? p.phone : cur.phone).trim(), p.feePaid !== undefined ? Number(p.feePaid) : cur.fee_paid, p.feeTotal !== undefined ? Number(p.feeTotal) : cur.fee_total, p.feeRef !== undefined ? p.feeRef : cur.fee_ref, p.hostelType || cur.hostel_type, p.bookBankIssued !== undefined ? Number(p.bookBankIssued) : cur.book_bank_issued, roll]
     );
     return { created: false, student: await this.getStudentByRoll(roll) };
   }
 
-  async updateSubjectMetrics(updates) {
+  async ensureStudentStub(rollNo, meta) {
+    const roll = (rollNo || '').trim();
+    if (!roll) return null;
+    const rows = await this.query('SELECT roll_no FROM students WHERE roll_no = ?', [roll]);
+    if (!rows.length) {
+      await this.upsertStudent({
+        rollNo: roll,
+        branch: (meta && meta.branch && meta.branch !== 'ALL') ? meta.branch : 'CSE',
+        year: (meta && meta.year && meta.year !== 'ALL') ? meta.year : '1st Year',
+        section: (meta && meta.section && meta.section !== 'ALL') ? meta.section : 'A'
+      });
+    }
+    return roll;
+  }
+
+  async updateSubjectMetrics(updates, meta) {
     for (const u of updates) {
-      const rows = await this.query('SELECT * FROM student_subjects WHERE roll_no = ? AND subject_code = ?', [u.rollNo, u.subjectCode]);
+      const roll = await this.ensureStudentStub(u.rollNo, u.meta || meta);
+      if (!roll) continue;
+      const rows = await this.query('SELECT * FROM student_subjects WHERE roll_no = ? AND subject_code = ?', [roll, u.subjectCode]);
       const cur = rows[0] || { attended: 0, total: 0, sessional1: 0, sessional2: 0, put: 0, ta: 0 };
       const attended = u.attended !== undefined ? Math.max(0, Number(u.attended)) : Number(cur.attended);
       const total = u.total !== undefined ? Math.max(attended, Number(u.total)) : Math.max(attended, Number(cur.total));
-      await this.upsertSubjectMetric(u.rollNo, u.subjectCode, {
+      await this.upsertSubjectMetric(roll, u.subjectCode, {
         attended,
         total,
         sessional1: u.sessional1 !== undefined ? Math.min(30, Math.max(0, Number(u.sessional1))) : Number(cur.sessional1),
@@ -318,12 +329,14 @@ class SqlRepository {
     }
   }
 
-  async markDailyAttendance(subjectCode, attendanceByRoll) {
-    for (const rollNo of Object.keys(attendanceByRoll || {})) {
+  async markDailyAttendance(subjectCode, attendanceByRoll, meta) {
+    for (const rawRoll of Object.keys(attendanceByRoll || {})) {
+      const rollNo = await this.ensureStudentStub(rawRoll, meta);
+      if (!rollNo) continue;
       const rows = await this.query('SELECT * FROM student_subjects WHERE roll_no = ? AND subject_code = ?', [rollNo, subjectCode]);
       const cur = rows[0] || { attended: 0, total: 0, sessional1: 0, sessional2: 0, put: 0, ta: 0 };
       await this.upsertSubjectMetric(rollNo, subjectCode, {
-        attended: Number(cur.attended || 0) + (attendanceByRoll[rollNo] ? 1 : 0),
+        attended: Number(cur.attended || 0) + (attendanceByRoll[rawRoll] ? 1 : 0),
         total: Number(cur.total || 0) + 1,
         sessional1: Number(cur.sessional1 || 0),
         sessional2: Number(cur.sessional2 || 0),

@@ -60,28 +60,25 @@
     var idLabel = ui.role === 'student'
       ? 'AKTU Roll No.'
       : (ui.role === 'faculty' ? 'Faculty Employee ID' : 'Admin Username');
-    var demoId = ui.role === 'student'
-      ? '2403330100042'
-      : (ui.role === 'faculty' ? 'FAC-CSE-001' : 'ADM-RKGITM-333');
+    var idPlaceholder = ui.role === 'student'
+      ? 'Enter your AKTU Roll No.'
+      : (ui.role === 'faculty' ? 'Enter your Faculty Employee ID' : 'Enter Admin ID');
 
     var authFormHtml = '';
     if (ui.authMode === 'login') {
       authFormHtml = `
-        <form id="erpLoginForm">
+        <form id="erpLoginForm" autocomplete="off">
           <div class="form-group" style="margin-bottom:14px;">
             <label>${idLabel}</label>
-            <input type="text" id="loginId" value="${demoId}" required />
+            <input type="text" id="loginId" value="" placeholder="${idPlaceholder}" required />
           </div>
           <div class="form-group" style="margin-bottom:18px;">
             <label>Password</label>
-            <input type="password" id="loginPassword" value="password123" required />
+            <input type="password" id="loginPassword" value="" placeholder="Enter your password" required />
           </div>
           <div style="display:grid;gap:10px;">
             <button type="submit" class="btn-rk btn-rk-red" style="justify-content:center;">
               <i class="fa-solid fa-right-to-bracket"></i> SIGN IN TO ${ui.role.toUpperCase()} PORTAL
-            </button>
-            <button type="button" id="demoEnterBtn" class="btn-rk btn-rk-navy" style="justify-content:center;">
-              <i class="fa-solid fa-bolt"></i> One-Click Demo Login (${demoId})
             </button>
           </div>
         </form>
@@ -208,14 +205,6 @@
           return;
         }
         await startSession(ui.role, res.user);
-      });
-    }
-
-    var demoBtn = document.getElementById('demoEnterBtn');
-    if (demoBtn) {
-      demoBtn.addEventListener('click', async function () {
-        var res = await window.ErpStore.login(ui.role, demoId, 'password123');
-        if (res.ok) await startSession(ui.role, res.user);
       });
     }
 
@@ -435,10 +424,10 @@
       if (ui.editingStudentRoll === 'NEW') {
         editRecord = {
           rollNo: '', name: '', fatherName: '', branch: ui.filterBranch === 'ALL' ? 'CSE' : ui.filterBranch,
-          year: ui.filterYear === 'ALL' ? '3rd Year' : ui.filterYear,
+          year: ui.filterYear === 'ALL' ? '1st Year' : ui.filterYear,
           section: ui.filterSection === 'ALL' ? 'A' : ui.filterSection,
-          phone: '', email: '', feePaid: 88631, feeTotal: 88631, feeRef: 'PNB-NEFT-2026',
-          hostelType: 'Day Scholar', bookBankIssued: 6, password: 'password123'
+          phone: '', email: '', feePaid: 0, feeTotal: 88631, feeRef: 'Pending Verification',
+          hostelType: 'Day Scholar', bookBankIssued: 0, password: ''
         };
       } else if (ui.editingStudentRoll) {
         editRecord = await window.ErpStore.getStudentByRoll(ui.editingStudentRoll);
@@ -452,8 +441,8 @@
           </div>
           <form id="studentUpsertForm">
             <div class="form-grid">
-              <div class="form-group"><label>AKTU Roll No. *</label><input type="text" name="rollNo" value="${editRecord.rollNo}" ${ui.editingStudentRoll !== 'NEW' ? 'readonly' : ''} required /></div>
-              <div class="form-group"><label>Student Full Name *</label><input type="text" name="name" value="${editRecord.name}" required /></div>
+              <div class="form-group"><label>AKTU Roll No. *</label><input type="text" name="rollNo" value="${editRecord.rollNo}" placeholder="Enter AKTU Roll No." ${ui.editingStudentRoll !== 'NEW' ? 'readonly' : ''} required /></div>
+              <div class="form-group"><label>Student Full Name (Optional)</label><input type="text" name="name" value="${editRecord.name}" placeholder="Leave blank if adding by Roll No. only" /></div>
               <div class="form-group"><label>Father's Name</label><input type="text" name="fatherName" value="${editRecord.fatherName || ''}" /></div>
               <div class="form-group"><label>Branch *</label><select name="branch">${['CSE', 'CSE-AIML', 'IT', 'ECE'].map(function (b) { return '<option value="' + b + '" ' + (editRecord.branch === b ? 'selected' : '') + '>' + b + '</option>'; }).join('')}</select></div>
               <div class="form-group"><label>Year *</label><select name="year">${['1st Year', '2nd Year', '3rd Year', '4th Year'].map(function (y) { return '<option value="' + y + '" ' + (editRecord.year === y ? 'selected' : '') + '>' + y + '</option>'; }).join('')}</select></div>
@@ -463,7 +452,7 @@
               <div class="form-group"><label>Fee Paid (Rs.)</label><input type="number" name="feePaid" value="${editRecord.feePaid || 0}" /></div>
               <div class="form-group"><label>Total Fee (Rs.)</label><input type="number" name="feeTotal" value="${editRecord.feeTotal || 88631}" /></div>
               <div class="form-group"><label>Hostel / Day Scholar</label><input type="text" name="hostelType" value="${editRecord.hostelType || 'Day Scholar'}" /></div>
-              <div class="form-group"><label>${ui.editingStudentRoll === 'NEW' ? 'Student Password *' : 'New Password (blank = keep)'}</label><input type="text" name="password" value="${ui.editingStudentRoll === 'NEW' ? 'password123' : ''}" placeholder="Leave blank to keep existing" /></div>
+              <div class="form-group"><label>New Password (optional)</label><input type="text" name="password" value="" placeholder="Leave blank so student sets own password" /></div>
               <div class="form-group full"><button type="submit" class="btn-rk btn-rk-red" style="justify-content:center;"><i class="fa-solid fa-floppy-disk"></i> SAVE STUDENT DETAILS TO DATABASE</button></div>
             </div>
           </form>
@@ -472,18 +461,25 @@
 
       return `
         ${renderFilterBar(false)}
+        <div class="info-card" style="margin-bottom:18px;border-left:4px solid var(--rk-red);">
+          <form id="quickAddRollForm" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;">
+            <div class="form-group" style="flex:1;min-width:190px;"><label>Quick Add Student by Roll No. Only *</label><input type="text" name="rollNo" placeholder="Enter AKTU Roll No." required /></div>
+            <div class="form-group" style="flex:1;min-width:180px;"><label>Name (Optional)</label><input type="text" name="name" placeholder="Optional — student can fill later" /></div>
+            <button type="submit" class="btn-rk btn-rk-navy erp-btn-sm" style="height:40px;"><i class="fa-solid fa-user-plus"></i> Add Roll No.</button>
+          </form>
+        </div>
         ${editorHtml}
         <div class="info-card">
           <div class="erp-toolbar">
             <h3 style="margin:0;">Student Directory (${students.length} Students)</h3>
-            <button type="button" id="addNewStudentBtn" class="btn-rk btn-rk-red erp-btn-sm"><i class="fa-solid fa-plus"></i> Add / Register New Student</button>
+            <button type="button" id="addNewStudentBtn" class="btn-rk btn-rk-red erp-btn-sm"><i class="fa-solid fa-plus"></i> Add Full Student Details</button>
           </div>
           <div class="table-wrap"><table class="rk-table">
             <thead><tr><th>AKTU Roll No.</th><th>Student Name</th><th>Year / Branch / Sec</th><th>Contact</th><th>Fee Paid</th><th>Action</th></tr></thead>
             <tbody>
               ${students.length ? students.map(function (s) {
                 return `<tr><td><strong>${s.rollNo}</strong></td><td>${s.name}<br><small style="color:var(--rk-muted);">S/o ${s.fatherName || '-'}</small></td><td>${s.year} &bull; ${s.branch} &bull; Sec ${s.section}</td><td>${s.phone || '-'}<br><small style="color:var(--rk-muted);">${s.email || ''}</small></td><td>Rs. ${Number(s.feePaid || 0).toLocaleString('en-IN')} / ${Number(s.feeTotal || 0).toLocaleString('en-IN')}</td><td><button type="button" class="btn-rk btn-rk-navy erp-btn-sm" data-edit-stu="${s.rollNo}"><i class="fa-solid fa-pen-to-square"></i> Edit Details</button></td></tr>`;
-              }).join('') : '<tr><td colspan="6" style="text-align:center;">No students matched the selected Year / Branch / Section filter.</td></tr>'}
+              }).join('') : '<tr><td colspan="6" style="text-align:center;">No students yet. Add a student by Roll No. above or ask students to register.</td></tr>'}
             </tbody>
           </table></div>
         </div>
@@ -494,6 +490,15 @@
       students.forEach(function (s) { if (ui.dailyAtt[s.rollNo] === undefined) ui.dailyAtt[s.rollNo] = true; });
       return `
         ${renderFilterBar(true)}
+        <div class="info-card" style="margin-bottom:18px;border-left:4px solid var(--rk-navy);">
+          <h4 style="margin:0 0 10px;color:var(--rk-navy);">Quick Add / Update Attendance by Roll No. (${ui.filterSubject})</h4>
+          <form id="quickAttByRollForm" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;">
+            <div class="form-group" style="flex:1.2;min-width:180px;"><label>AKTU Roll No. *</label><input type="text" name="rollNo" placeholder="Enter Roll No. (existing or new)" required /></div>
+            <div class="form-group" style="width:120px;"><label>Attended *</label><input type="number" min="0" name="attended" placeholder="e.g. 34" required /></div>
+            <div class="form-group" style="width:120px;"><label>Total Classes *</label><input type="number" min="1" name="total" placeholder="e.g. 40" required /></div>
+            <button type="submit" class="btn-rk btn-rk-red erp-btn-sm" style="height:40px;"><i class="fa-solid fa-floppy-disk"></i> Save by Roll No.</button>
+          </form>
+        </div>
         <div class="info-card">
           <div class="erp-toolbar">
             <div><h3 style="margin:0;">Attendance Manager &mdash; Subject: ${ui.filterSubject}</h3><small style="color:var(--rk-muted);">Toggle today's Present/Absent OR edit cumulative Attended / Total classes per Roll No.</small></div>
@@ -511,7 +516,7 @@
                 var pct = m.total > 0 ? Math.round((m.attended / m.total) * 100) : 0;
                 var isPres = ui.dailyAtt[s.rollNo] !== false;
                 return `<tr><td><strong>${s.rollNo}</strong></td><td>${s.name}</td><td>${s.year} (${s.branch}-${s.section})</td><td><button type="button" class="btn-rk erp-btn-sm ${isPres ? 'btn-rk-navy' : 'btn-rk-red'}" data-att-toggle="${s.rollNo}">${isPres ? 'PRESENT' : 'ABSENT'}</button></td><td><input type="number" min="0" class="erp-cell-input" data-att-attended="${s.rollNo}" value="${m.attended || 0}" /></td><td><input type="number" min="0" class="erp-cell-input" data-att-total="${s.rollNo}" value="${m.total || 0}" /></td><td><span class="status-pill ${pct >= 75 ? 'ok' : 'warn'}">${pct}%</span></td></tr>`;
-              }).join('') : '<tr><td colspan="7" style="text-align:center;">No students found for this filter.</td></tr>'}
+              }).join('') : '<tr><td colspan="7" style="text-align:center;">No students in this filter yet. Use "Quick Add / Update Attendance by Roll No." above to enter directly!</td></tr>'}
             </tbody>
           </table></div>
         </div>
@@ -521,6 +526,17 @@
     if (ui.tab === 'marks') {
       return `
         ${renderFilterBar(true)}
+        <div class="info-card" style="margin-bottom:18px;border-left:4px solid var(--rk-navy);">
+          <h4 style="margin:0 0 10px;color:var(--rk-navy);">Quick Add / Update Marks by Roll No. (${ui.filterSubject})</h4>
+          <form id="quickMarksByRollForm" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;">
+            <div class="form-group" style="flex:1.2;min-width:175px;"><label>AKTU Roll No. *</label><input type="text" name="rollNo" placeholder="Enter Roll No. (existing or new)" required /></div>
+            <div class="form-group" style="width:105px;"><label>Sess 1 (30)</label><input type="number" min="0" max="30" name="sessional1" value="0" /></div>
+            <div class="form-group" style="width:105px;"><label>Sess 2 (30)</label><input type="number" min="0" max="30" name="sessional2" value="0" /></div>
+            <div class="form-group" style="width:105px;"><label>PUT (70)</label><input type="number" min="0" max="70" name="put" value="0" /></div>
+            <div class="form-group" style="width:95px;"><label>TA (20)</label><input type="number" min="0" max="20" name="ta" value="0" /></div>
+            <button type="submit" class="btn-rk btn-rk-red erp-btn-sm" style="height:40px;"><i class="fa-solid fa-floppy-disk"></i> Save Marks by Roll No.</button>
+          </form>
+        </div>
         <div class="info-card">
           <div class="erp-toolbar">
             <div><h3 style="margin:0;">Sessional &amp; PUT Marks Manager &mdash; Subject: ${ui.filterSubject}</h3><small style="color:var(--rk-muted);">Enter or update Roll-No.-wise Sessional 1 (Max 30), Sessional 2 (Max 30), PUT (Max 70), and TA (Max 20).</small></div>
@@ -532,7 +548,7 @@
               ${students.length ? students.map(function (s) {
                 var m = (s.subjects && s.subjects[ui.filterSubject]) || { sessional1: 0, sessional2: 0, put: 0, ta: 0 };
                 return `<tr><td><strong>${s.rollNo}</strong></td><td>${s.name}</td><td>${s.year} (${s.branch}-${s.section})</td><td><input type="number" min="0" max="30" class="erp-cell-input" data-mk-s1="${s.rollNo}" value="${m.sessional1 || 0}" /></td><td><input type="number" min="0" max="30" class="erp-cell-input" data-mk-s2="${s.rollNo}" value="${m.sessional2 || 0}" /></td><td><input type="number" min="0" max="70" class="erp-cell-input" data-mk-put="${s.rollNo}" value="${m.put || 0}" /></td><td><input type="number" min="0" max="20" class="erp-cell-input" data-mk-ta="${s.rollNo}" value="${m.ta || 0}" /></td></tr>`;
-              }).join('') : '<tr><td colspan="7" style="text-align:center;">No students found for this filter.</td></tr>'}
+              }).join('') : '<tr><td colspan="7" style="text-align:center;">No students in this filter yet. Use "Quick Add / Update Marks by Roll No." above to enter directly!</td></tr>'}
             </tbody>
           </table></div>
         </div>
@@ -627,7 +643,7 @@
           <h3 style="margin:0;">Registered Faculty Accounts (${allFac.length})</h3>
           <div style="display:flex;gap:8px;">
             <button type="button" id="exportDbBtn" class="btn-rk btn-rk-navy erp-btn-sm">Download JSON Backup</button>
-            <button type="button" id="resetDbBtn" class="btn-rk btn-rk-outline erp-btn-sm">Reset Demo Data</button>
+            <button type="button" id="resetDbBtn" class="btn-rk btn-rk-outline erp-btn-sm">Clear All Student/Faculty Data</button>
           </div>
         </div>
         <div class="table-wrap"><table class="rk-table">
@@ -744,12 +760,83 @@
       });
     }
 
+    var quickRollForm = document.getElementById('quickAddRollForm');
+    if (quickRollForm) {
+      quickRollForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var fd = new FormData(quickRollForm);
+        var res = await window.ErpStore.upsertStudent({
+          rollNo: fd.get('rollNo'),
+          name: fd.get('name'),
+          branch: ui.filterBranch === 'ALL' ? 'CSE' : ui.filterBranch,
+          year: ui.filterYear === 'ALL' ? '1st Year' : ui.filterYear,
+          section: ui.filterSection === 'ALL' ? 'A' : ui.filterSection
+        });
+        if (!res.ok) setFeedback('error', res.error);
+        else setFeedback('success', (res.created ? 'Added student Roll No. ' : 'Updated student Roll No. ') + res.student.rollNo + '!');
+        renderDashboard();
+      });
+    }
+
+    var quickAttForm = document.getElementById('quickAttByRollForm');
+    if (quickAttForm) {
+      quickAttForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var fd = new FormData(quickAttForm);
+        var rollNo = (fd.get('rollNo') || '').trim();
+        var meta = {
+          branch: ui.filterBranch === 'ALL' ? 'CSE' : ui.filterBranch,
+          year: ui.filterYear === 'ALL' ? '1st Year' : ui.filterYear,
+          section: ui.filterSection === 'ALL' ? 'A' : ui.filterSection
+        };
+        var res = await window.ErpStore.updateStudentSubjectMetrics([{
+          rollNo: rollNo,
+          subjectCode: ui.filterSubject,
+          attended: fd.get('attended'),
+          total: fd.get('total')
+        }], meta);
+        if (!res.ok) setFeedback('error', res.error || 'Could not update attendance.');
+        else setFeedback('success', 'Saved attendance for Roll No. ' + rollNo + ' in ' + ui.filterSubject + '!');
+        renderDashboard();
+      });
+    }
+
+    var quickMarksForm = document.getElementById('quickMarksByRollForm');
+    if (quickMarksForm) {
+      quickMarksForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var fd = new FormData(quickMarksForm);
+        var rollNo = (fd.get('rollNo') || '').trim();
+        var meta = {
+          branch: ui.filterBranch === 'ALL' ? 'CSE' : ui.filterBranch,
+          year: ui.filterYear === 'ALL' ? '1st Year' : ui.filterYear,
+          section: ui.filterSection === 'ALL' ? 'A' : ui.filterSection
+        };
+        var res = await window.ErpStore.updateStudentSubjectMetrics([{
+          rollNo: rollNo,
+          subjectCode: ui.filterSubject,
+          sessional1: fd.get('sessional1'),
+          sessional2: fd.get('sessional2'),
+          put: fd.get('put'),
+          ta: fd.get('ta')
+        }], meta);
+        if (!res.ok) setFeedback('error', res.error || 'Could not save marks.');
+        else setFeedback('success', 'Saved Sessional & PUT marks for Roll No. ' + rollNo + ' in ' + ui.filterSubject + '!');
+        renderDashboard();
+      });
+    }
+
     var submitDailyBtn = document.getElementById('submitDailyAttBtn');
     if (submitDailyBtn) {
       submitDailyBtn.addEventListener('click', async function () {
         var map = {};
         currentStudents.forEach(function (s) { map[s.rollNo] = ui.dailyAtt[s.rollNo] !== false; });
-        await window.ErpStore.markDailyAttendance(ui.filterSubject, map);
+        var meta = {
+          branch: ui.filterBranch === 'ALL' ? 'CSE' : ui.filterBranch,
+          year: ui.filterYear === 'ALL' ? '1st Year' : ui.filterYear,
+          section: ui.filterSection === 'ALL' ? 'A' : ui.filterSection
+        };
+        await window.ErpStore.markDailyAttendance(ui.filterSubject, map, meta);
         setFeedback('success', 'Today\'s lecture attendance for ' + ui.filterSubject + ' saved to database for ' + currentStudents.length + ' students!');
         renderDashboard();
       });
@@ -818,7 +905,7 @@
     if (resetBtn) {
       resetBtn.addEventListener('click', async function () {
         await window.ErpStore.resetDB();
-        setFeedback('success', 'Database restored to initial RKGITM dataset.');
+        setFeedback('success', 'All student, faculty, notice & enquiry records cleared cleanly.');
         renderDashboard();
       });
     }

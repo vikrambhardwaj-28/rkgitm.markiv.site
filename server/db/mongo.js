@@ -28,7 +28,6 @@ class MongoRepository {
       family: 4
     });
     await this.client.connect();
-    // If URI specifies a database path, driver uses it by default unless dbName is overridden
     const parsedDb = this.client.options && this.client.options.dbName;
     this.db = this.client.db(parsedDb && parsedDb !== 'test' ? parsedDb : this.dbName);
 
@@ -52,20 +51,19 @@ class MongoRepository {
   }
 
   async seedIfEmpty() {
-    const count = await this.col('faculties').countDocuments();
-    if (count > 0) return;
+    const adminCount = await this.col('admins').countDocuments();
+    if (adminCount > 0) return;
 
     const seed = await getSeedDataset();
-    await this.col('faculties').insertMany(seed.faculties.map((f) => ({ ...f, createdAt: new Date() })));
-    await this.col('admins').insertMany(seed.admins.map((a) => ({ ...a, createdAt: new Date() })));
-    await this.col('students').insertMany(seed.students.map((s) => ({ ...s, createdAt: new Date() })));
-    await this.col('notices').insertMany(seed.notices.map((n, idx) => ({ ...n, seq: idx + 1, createdAt: new Date() })));
+    if (seed.admins.length) {
+      await this.col('admins').insertMany(seed.admins.map((a) => ({ ...a, createdAt: new Date() })));
+    }
   }
 
   stripPassword(doc) {
     if (!doc) return null;
     const { _id, passwordHash, ...rest } = doc;
-    return rest;
+    return { ...rest, accountClaimed: Boolean(passwordHash) };
   }
 
   async registerFaculty(payload) {
@@ -91,11 +89,46 @@ class MongoRepository {
   async registerStudent(payload) {
     const cleanRoll = (payload.rollNo || '').trim();
     const existing = await this.col('students').findOne({ rollNo: cleanRoll });
-    if (existing) return { conflict: true };
 
-    const branch = payload.branch || 'CSE';
-    const year = payload.year || '1st Year';
+    // If student already registered with a password, block duplicate registration
+    if (existing && existing.passwordHash) {
+      return { conflict: true };
+    }
+
+    const branch = payload.branch || (existing && existing.branch) || 'CSE';
+    const year = payload.year || (existing && existing.year) || '1st Year';
     const passwordHash = await bcrypt.hash(payload.password, 8);
+
+    // If faculty already created a Roll-No stub with attendance/marks, preserve subjects & claim account
+    if (existing && !existing.passwordHash) {
+      const updatedSubjects = { ...(existing.subjects || {}) };
+      (SUBJECTS_BY_BRANCH[branch] || SUBJECTS_BY_BRANCH.CSE).forEach((s) => {
+        if (!updatedSubjects[s.code]) {
+          updatedSubjects[s.code] = { attended: 0, total: 0, sessional1: 0, sessional2: 0, put: 0, ta: 0 };
+        }
+      });
+      await this.col('students').updateOne(
+        { rollNo: cleanRoll },
+        {
+          $set: {
+            passwordHash,
+            name: payload.name.trim(),
+            fatherName: (payload.fatherName || existing.fatherName || '').trim(),
+            branch,
+            year,
+            section: payload.section || existing.section || 'A',
+            semester: SEM_MAP[year] || 'Sem I',
+            email: (payload.email || existing.email || '').trim(),
+            phone: (payload.phone || existing.phone || '').trim(),
+            feeTotal: existing.feeTotal || (year === '1st Year' ? 109131 : 88631),
+            subjects: updatedSubjects
+          }
+        }
+      );
+      const claimed = await this.col('students').findOne({ rollNo: cleanRoll });
+      return { user: this.stripPassword(claimed) };
+    }
+
     const doc = {
       rollNo: cleanRoll,
       passwordHash,
@@ -123,7 +156,11 @@ class MongoRepository {
     const cleanId = (id || '').trim();
     if (role === 'student') {
       const doc = await this.col('students').findOne({ rollNo: cleanId });
-      if (!doc || !(await bcrypt.compare(password, doc.passwordHash))) return null;
+      if (!doc) return null;
+      if (!doc.passwordHash) {
+        return { unclaimed: true };
+      }
+      if (!(await bcrypt.compare(password, doc.passwordHash))) return null;
       return { id: doc.rollNo, user: this.stripPassword(doc) };
     }
     if (role === 'faculty') {
@@ -167,11 +204,12 @@ class MongoRepository {
     const existing = await this.col('students').findOne({ rollNo: roll });
 
     if (!existing) {
-      const passwordHash = await bcrypt.hash(p.password || 'password123', 8);
+      const passwordHash = p.password ? await bcrypt.hash(p.password, 8) : '';
+      const displayName = (p.name && p.name.trim()) ? p.name.trim() : ('Student ' + roll);
       const doc = {
         rollNo: roll,
         passwordHash,
-        name: p.name.trim(),
+        name: displayName,
         fatherName: (p.fatherName || '').trim(),
         branch,
         year,
@@ -181,7 +219,7 @@ class MongoRepository {
         phone: (p.phone || '').trim(),
         feePaid: Number(p.feePaid || 0),
         feeTotal: Number(p.feeTotal || defaultFee),
-        feeRef: (p.feeRef || 'Updated by Faculty').trim(),
+        feeRef: (p.feeRef || 'Pending Verification').trim(),
         hostelType: p.hostelType || 'Day Scholar',
         bookBankIssued: Number(p.bookBankIssued || 0),
         subjects: createEmptySubjects(branch),
@@ -201,7 +239,7 @@ class MongoRepository {
     const passwordHash = p.password ? await bcrypt.hash(p.password, 8) : existing.passwordHash;
     const patch = {
       passwordHash,
-      name: p.name.trim(),
+      name: (p.name && p.name.trim()) ? p.name.trim() : existing.name,
       fatherName: (p.fatherName !== undefined ? p.fatherName : existing.fatherName || '').trim(),
       branch,
       year,
@@ -222,9 +260,27 @@ class MongoRepository {
     return { created: false, student: this.stripPassword(fresh) };
   }
 
-  async updateSubjectMetrics(updates) {
+  async ensureStudentStub(rollNo, meta) {
+    const roll = (rollNo || '').trim();
+    if (!roll) return null;
+    let doc = await this.col('students').findOne({ rollNo: roll });
+    if (!doc) {
+      const res = await this.upsertStudent({
+        rollNo: roll,
+        branch: (meta && meta.branch && meta.branch !== 'ALL') ? meta.branch : 'CSE',
+        year: (meta && meta.year && meta.year !== 'ALL') ? meta.year : '1st Year',
+        section: (meta && meta.section && meta.section !== 'ALL') ? meta.section : 'A'
+      });
+      doc = await this.col('students').findOne({ rollNo: res.student.rollNo });
+    }
+    return doc;
+  }
+
+  async updateSubjectMetrics(updates, meta) {
     for (const u of updates) {
-      const doc = await this.col('students').findOne({ rollNo: u.rollNo });
+      const rollNo = (u.rollNo || '').trim();
+      if (!rollNo) continue;
+      const doc = await this.ensureStudentStub(rollNo, u.meta || meta);
       if (!doc) continue;
       const cur = (doc.subjects && doc.subjects[u.subjectCode]) || { attended: 0, total: 0, sessional1: 0, sessional2: 0, put: 0, ta: 0 };
       const attended = u.attended !== undefined ? Math.max(0, Number(u.attended)) : Number(cur.attended || 0);
@@ -237,18 +293,20 @@ class MongoRepository {
         put: u.put !== undefined ? Math.min(70, Math.max(0, Number(u.put))) : Number(cur.put || 0),
         ta: u.ta !== undefined ? Math.min(20, Math.max(0, Number(u.ta))) : Number(cur.ta || 0)
       };
-      await this.col('students').updateOne({ rollNo: u.rollNo }, { $set: { [`subjects.${u.subjectCode}`]: next } });
+      await this.col('students').updateOne({ rollNo }, { $set: { [`subjects.${u.subjectCode}`]: next } });
     }
   }
 
-  async markDailyAttendance(subjectCode, attendanceByRoll) {
-    for (const rollNo of Object.keys(attendanceByRoll || {})) {
-      const doc = await this.col('students').findOne({ rollNo });
+  async markDailyAttendance(subjectCode, attendanceByRoll, meta) {
+    for (const rawRoll of Object.keys(attendanceByRoll || {})) {
+      const rollNo = rawRoll.trim();
+      if (!rollNo) continue;
+      const doc = await this.ensureStudentStub(rollNo, meta);
       if (!doc) continue;
       const cur = (doc.subjects && doc.subjects[subjectCode]) || { attended: 0, total: 0, sessional1: 0, sessional2: 0, put: 0, ta: 0 };
       const next = {
         ...cur,
-        attended: Number(cur.attended || 0) + (attendanceByRoll[rollNo] ? 1 : 0),
+        attended: Number(cur.attended || 0) + (attendanceByRoll[rawRoll] ? 1 : 0),
         total: Number(cur.total || 0) + 1
       };
       await this.col('students').updateOne({ rollNo }, { $set: { [`subjects.${subjectCode}`]: next } });
@@ -308,8 +366,8 @@ class MongoRepository {
     await Promise.all([
       this.col('students').deleteMany({}),
       this.col('faculties').deleteMany({}),
-      this.col('admins').deleteMany({}),
-      this.col('notices').deleteMany({})
+      this.col('notices').deleteMany({}),
+      this.col('enquiries').deleteMany({})
     ]);
     await this.seedIfEmpty();
   }

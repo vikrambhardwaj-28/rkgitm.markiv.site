@@ -90,38 +90,14 @@
     return data;
   }
 
-  // ---- LocalStorage fallback (for offline file:// preview) ----
-  function createSeedMarks(branch, offset) {
-    var subs = SUBJECTS_BY_BRANCH[branch] || SUBJECTS_BY_BRANCH.CSE;
-    var out = {};
-    subs.forEach(function (s, idx) {
-      var att = 28 + ((offset + idx * 3) % 11);
-      out[s.code] = {
-        attended: Math.min(att, 40),
-        total: 40,
-        sessional1: 20 + ((offset + idx) % 9),
-        sessional2: 21 + ((offset + idx * 2) % 9),
-        put: 48 + ((offset + idx * 4) % 20),
-        ta: 16 + ((offset + idx) % 4)
-      };
-    });
-    return out;
-  }
-
   function getDefaultLocalDB() {
     return {
-      faculties: [
-        { empId: 'FAC-CSE-001', password: 'password123', name: 'Mr. Anil Kr Gankotiya', department: 'CSE', designation: 'HOD - Computer Science & Engg.', email: 'anil.cse@rkgitm.ac.in', phone: '9810001001' }
-      ],
+      faculties: [],
       admins: [
-        { adminId: 'ADM-RKGITM-333', password: 'password123', name: 'Prof. Rakesh Goel (Director / Exam Cell)', roleTitle: 'Director & Examination Controller' }
+        { adminId: 'ADM-RKGITM-333', password: 'rkgitm@333', name: 'RKGITM Administration & Exam Cell', roleTitle: 'Institute Administration' }
       ],
-      students: [
-        { rollNo: '2403330100042', password: 'password123', name: 'Vikram Singh', fatherName: 'Rajesh Singh', branch: 'CSE', year: '3rd Year', section: 'A', semester: 'Sem V', email: 'vikram.2403330100042@rkgitm.ac.in', phone: '9876543210', feePaid: 88631, feeTotal: 88631, feeRef: 'PNB-NEFT-2026-0812', hostelType: 'Double Seater (Rs. 90,000 - Paid)', bookBankIssued: 6, subjects: createSeedMarks('CSE', 3) }
-      ],
-      notices: [
-        { id: 1, title: 'Placement Data Collection Form — B.Tech 2027 Batch', audience: 'All Branches', date: '2026-12-01', by: 'Training & Placement Cell', body: 'All eligible B.Tech students must submit placement profiles.' }
-      ],
+      students: [],
+      notices: [],
       enquiries: []
     };
   }
@@ -198,9 +174,11 @@
       var db = loadLocalDB();
       var roll = (payload.rollNo || '').trim();
       if (!roll || !payload.password || !payload.name) return { ok: false, error: 'AKTU Roll No., Name, and Password are required.' };
-      if (db.students.some(function (s) { return s.rollNo === roll; })) return { ok: false, error: 'Roll No. already exists.' };
-      var rec = Object.assign({ fatherName: '', branch: 'CSE', year: '1st Year', section: 'A', semester: 'Sem I', feePaid: 0, feeTotal: 109131, feeRef: 'Pending', hostelType: 'Day Scholar', bookBankIssued: 0, subjects: {} }, payload, { rollNo: roll });
-      db.students.push(rec);
+      var idx = db.students.findIndex(function (s) { return s.rollNo === roll; });
+      if (idx !== -1 && db.students[idx].password) return { ok: false, error: 'Roll No. already exists.' };
+      var existing = idx !== -1 ? db.students[idx] : {};
+      var rec = Object.assign({ fatherName: '', branch: 'CSE', year: '1st Year', section: 'A', semester: 'Sem I', feePaid: 0, feeTotal: 109131, feeRef: 'Pending', hostelType: 'Day Scholar', bookBankIssued: 0, subjects: {} }, existing, payload, { rollNo: roll });
+      if (idx === -1) db.students.push(rec); else db.students[idx] = rec;
       saveLocalDB(db);
       return { ok: true, user: rec };
     },
@@ -262,22 +240,27 @@
       return { ok: true, created: idx === -1, student: studentPayload };
     },
 
-    updateStudentSubjectMetrics: async function (updatesList) {
+    updateStudentSubjectMetrics: async function (updatesList, meta) {
       if (await checkBackend()) {
-        return await apiFetch('/api/subjects/metrics', { method: 'POST', body: JSON.stringify({ updates: updatesList }) });
+        return await apiFetch('/api/subjects/metrics', { method: 'POST', body: JSON.stringify({ updates: updatesList, meta: meta || null }) });
       }
       var db = loadLocalDB();
       updatesList.forEach(function (u) {
         var s = db.students.find(function (x) { return x.rollNo === u.rollNo; });
-        if (s) { s.subjects = s.subjects || {}; s.subjects[u.subjectCode] = Object.assign({}, s.subjects[u.subjectCode] || {}, u); }
+        if (!s) {
+          s = { rollNo: u.rollNo, name: 'Student ' + u.rollNo, branch: (meta && meta.branch) || 'CSE', year: (meta && meta.year) || '1st Year', section: (meta && meta.section) || 'A', semester: 'Sem I', feePaid: 0, feeTotal: 88631, subjects: {} };
+          db.students.push(s);
+        }
+        s.subjects = s.subjects || {};
+        s.subjects[u.subjectCode] = Object.assign({}, s.subjects[u.subjectCode] || {}, u);
       });
       saveLocalDB(db);
       return { ok: true };
     },
 
-    markDailyAttendance: async function (subjectCode, attendanceByRoll) {
+    markDailyAttendance: async function (subjectCode, attendanceByRoll, meta) {
       if (await checkBackend()) {
-        return await apiFetch('/api/attendance/daily', { method: 'POST', body: JSON.stringify({ subjectCode: subjectCode, attendanceByRoll: attendanceByRoll }) });
+        return await apiFetch('/api/attendance/daily', { method: 'POST', body: JSON.stringify({ subjectCode: subjectCode, attendanceByRoll: attendanceByRoll, meta: meta || null }) });
       }
       return { ok: true };
     },
