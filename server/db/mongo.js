@@ -12,17 +12,21 @@ const SEM_MAP = {
 class MongoRepository {
   constructor(uri, dbName) {
     this.dialect = 'mongodb';
-    this.uri = uri;
+    this.uri = String(uri || '').trim().replace(/^["']|["']$/g, '');
     this.dbName = dbName || 'rkgitm_erp';
+    this.client = null;
+    this.db = null;
+  }
+
+  async init() {
+    if (this.client) {
+      try { await this.client.close(); } catch (_) {}
+    }
     this.client = new MongoClient(this.uri, {
       serverSelectionTimeoutMS: 10000,
       connectTimeoutMS: 10000,
       family: 4
     });
-    this.db = null;
-  }
-
-  async init() {
     await this.client.connect();
     // If URI specifies a database path, driver uses it by default unless dbName is overridden
     const parsedDb = this.client.options && this.client.options.dbName;
