@@ -106,8 +106,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Poppins:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
-  <link rel="stylesheet" href="assets/css/common.css?v=20261202d" />
-  <link rel="stylesheet" href="assets/css/home.css?v=20261202d" />
+  <link rel="stylesheet" href="assets/css/common.css?v=20261202e" />
+  <link rel="stylesheet" href="assets/css/home.css?v=20261202e" />
 </head>
 <body>
   <div id="site-header-mount"></div>
@@ -257,13 +257,8 @@
     <!-- About RKGITM Section -->
     <section class="section-pad" id="about">
       <div class="container about-grid">
-        <div class="about-collage">
-          <img src="assets/images/home/campus-highlight.jpg" alt="RKGITM Campus Students" class="tall" />
-          <img src="assets/images/home/about1.jpg" alt="RKGITM Student Visit" />
-          <img src="assets/images/home/qab.jpg" alt="RKGITM Academic Excellence" />
-        </div>
-
         <div class="about-content">
+          <img src="assets/images/home/favicon.jpg" alt="" aria-hidden="true" class="about-watermark" />
           <span class="section-kicker">ABOUT RKGITM</span>
           <h2>RKGITM.. An Idea Turning Into Revolution</h2>
           <div class="about-quote">
@@ -278,15 +273,21 @@
             <div class="about-pill"><i class="fa-solid fa-flask"></i> DST IEDC &amp; IIT Remote Center</div>
             <div class="about-pill"><i class="fa-solid fa-wifi"></i> 24x7 Wi-Fi &amp; Hostels</div>
           </div>
-          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <div style="display:flex;gap:12px;flex-wrap:wrap;position:relative;z-index:1;">
             <a href="/about-rkgitm" class="btn-rk btn-rk-red">Read More About RKGITM <i class="fa-solid fa-arrow-right"></i></a>
             <a href="/contact#enquiry" class="btn-rk btn-rk-outline">Admission Enquiry</a>
           </div>
         </div>
+
+        <div class="about-collage">
+          <img src="assets/images/home/qab.jpg" alt="RKGITM Campus Merit Award Winners" class="tall rk-lightbox-trigger" />
+          <img src="assets/images/home/about1.jpg" alt="RKGITM Student Industrial Visit" class="rk-lightbox-trigger" />
+          <img src="assets/images/home/campus-highlight.jpg" alt="RKGITM Academic Excellence & Events" class="rk-lightbox-trigger" />
+        </div>
       </div>
     </section>
 
-    <!-- Life at RKGITM Dark Band -->
+    <!-- Life at RKGITM Dark Photo Carousel Band (Matching rkgitm.ac.in) -->
     <section class="life-band" id="life-at-rkgitm">
       <div class="container">
         <div class="section-title-wrap">
@@ -294,22 +295,35 @@
           <h2 class="section-title">Life at RKGITM</h2>
           <p class="section-subtitle">Vibrant academic, cultural, and technical campus ecosystem on Delhi-Meerut Road, Ghaziabad.</p>
         </div>
-        <div class="life-grid">
-          <div class="life-card">
-            <img src="assets/images/home/life-1.jpg" alt="RKGITM Campus Activity 1" />
-            <div class="life-caption">Technical Seminars &amp; Workshops</div>
+
+        <div class="life-carousel-wrap" id="lifeCarousel">
+          <button type="button" class="life-arrow prev" id="lifePrev" aria-label="Previous campus photo"><i class="fa-solid fa-chevron-left"></i></button>
+          <div class="life-carousel-viewport">
+            <div class="life-carousel-track" id="lifeTrack">
+              <div class="life-slide">
+                <img src="assets/images/home/life-1.jpg" alt="Technical Seminars & Workshops at RKGITM" class="rk-lightbox-trigger" />
+                <div class="life-caption">Technical Seminars &amp; Workshops</div>
+              </div>
+              <div class="life-slide">
+                <img src="assets/images/home/life-2.jpg" alt="Smart India Hackathon & Campus Events at RKGITM" class="rk-lightbox-trigger" />
+                <div class="life-caption">Smart India Hackathon &amp; Campus Events</div>
+              </div>
+              <div class="life-slide">
+                <img src="assets/images/home/life-3.jpg" alt="Student Conclaves & Academic Labs at RKGITM" class="rk-lightbox-trigger" />
+                <div class="life-caption">Student Conclaves &amp; Labs</div>
+              </div>
+              <div class="life-slide">
+                <img src="assets/images/home/life-4.jpg" alt="Campus Culture & Mentoring at RKGITM" class="rk-lightbox-trigger" />
+                <div class="life-caption">Campus Culture &amp; Mentoring</div>
+              </div>
+            </div>
           </div>
-          <div class="life-card">
-            <img src="assets/images/home/life-2.jpg" alt="RKGITM Campus Activity 2" />
-            <div class="life-caption">Smart India Hackathon &amp; Events</div>
-          </div>
-          <div class="life-card">
-            <img src="assets/images/home/life-3.jpg" alt="RKGITM Campus Activity 3" />
-            <div class="life-caption">Student Conclaves &amp; Labs</div>
-          </div>
-          <div class="life-card">
-            <img src="assets/images/home/life-4.jpg" alt="RKGITM Campus Activity 4" />
-            <div class="life-caption">Campus Culture &amp; Mentoring</div>
+          <button type="button" class="life-arrow next" id="lifeNext" aria-label="Next campus photo"><i class="fa-solid fa-chevron-right"></i></button>
+          <div class="life-dots" id="lifeDots">
+            <button type="button" class="life-dot active" aria-label="Photo 1"></button>
+            <button type="button" class="life-dot" aria-label="Photo 2"></button>
+            <button type="button" class="life-dot" aria-label="Photo 3"></button>
+            <button type="button" class="life-dot" aria-label="Photo 4"></button>
           </div>
         </div>
       </div>
@@ -512,23 +526,30 @@
           <h2 class="section-title">Our Recruiters</h2>
           <p class="section-subtitle">Top MNCs and technology leaders hiring RKGITM graduates.</p>
         </div>
-        <div class="recruiters-grid">
-          <div class="recruiter-tile"><img src="assets/images/recruiters/1.jpg" alt="Recruiter 1" /></div>
-          <div class="recruiter-tile"><img src="assets/images/recruiters/2.jpg" alt="Recruiter 2" /></div>
-          <div class="recruiter-tile"><img src="assets/images/recruiters/3.jpg" alt="Recruiter 3" /></div>
-          <div class="recruiter-tile"><img src="assets/images/recruiters/4.jpg" alt="Recruiter 4" /></div>
-          <div class="recruiter-tile"><img src="assets/images/recruiters/5.jpg" alt="Recruiter 5" /></div>
-          <div class="recruiter-tile"><img src="assets/images/recruiters/6.jpg" alt="Recruiter 6" /></div>
-          <div class="recruiter-tile"><img src="assets/images/recruiters/7.jpg" alt="Recruiter 7" /></div>
-          <div class="recruiter-tile"><img src="assets/images/recruiters/8.jpg" alt="Recruiter 8" /></div>
-          <div class="recruiter-tile"><img src="assets/images/recruiters/9.jpg" alt="Recruiter 9" /></div>
-          <div class="recruiter-tile"><img src="assets/images/recruiters/10.jpg" alt="Recruiter 10" /></div>
-          <div class="recruiter-tile"><img src="assets/images/recruiters/11.jpg" alt="Recruiter 11" /></div>
-          <div class="recruiter-tile"><img src="assets/images/recruiters/12.jpg" alt="Recruiter 12" /></div>
-          <div class="recruiter-tile"><img src="assets/images/recruiters/13.jpg" alt="Recruiter 13" /></div>
-          <div class="recruiter-tile"><img src="assets/images/recruiters/14.jpg" alt="Recruiter 14" /></div>
-          <div class="recruiter-tile"><img src="assets/images/recruiters/15.jpg" alt="Recruiter 15" /></div>
-          <div class="recruiter-tile"><img src="assets/images/recruiters/16.jpg" alt="Recruiter 16" /></div>
+        <div class="recruiters-carousel-wrap" id="recruitersCarousel">
+          <button type="button" class="rec-arrow prev" id="recPrev" aria-label="Previous recruiter"><i class="fa-solid fa-chevron-left"></i></button>
+          <div class="recruiters-viewport">
+            <div class="recruiters-track" id="recTrack">
+              <div class="recruiter-tile"><img src="assets/images/recruiters/1.jpg" alt="Recruiter 1" /></div>
+              <div class="recruiter-tile"><img src="assets/images/recruiters/2.jpg" alt="Recruiter 2" /></div>
+              <div class="recruiter-tile"><img src="assets/images/recruiters/3.jpg" alt="Recruiter 3" /></div>
+              <div class="recruiter-tile"><img src="assets/images/recruiters/4.jpg" alt="Recruiter 4" /></div>
+              <div class="recruiter-tile"><img src="assets/images/recruiters/5.jpg" alt="Recruiter 5" /></div>
+              <div class="recruiter-tile"><img src="assets/images/recruiters/6.jpg" alt="Recruiter 6" /></div>
+              <div class="recruiter-tile"><img src="assets/images/recruiters/7.jpg" alt="Recruiter 7" /></div>
+              <div class="recruiter-tile"><img src="assets/images/recruiters/8.jpg" alt="Recruiter 8" /></div>
+              <div class="recruiter-tile"><img src="assets/images/recruiters/9.jpg" alt="Recruiter 9" /></div>
+              <div class="recruiter-tile"><img src="assets/images/recruiters/10.jpg" alt="Recruiter 10" /></div>
+              <div class="recruiter-tile"><img src="assets/images/recruiters/11.jpg" alt="Recruiter 11" /></div>
+              <div class="recruiter-tile"><img src="assets/images/recruiters/12.jpg" alt="Recruiter 12" /></div>
+              <div class="recruiter-tile"><img src="assets/images/recruiters/13.jpg" alt="Recruiter 13" /></div>
+              <div class="recruiter-tile"><img src="assets/images/recruiters/14.jpg" alt="Recruiter 14" /></div>
+              <div class="recruiter-tile"><img src="assets/images/recruiters/15.jpg" alt="Recruiter 15" /></div>
+              <div class="recruiter-tile"><img src="assets/images/recruiters/16.jpg" alt="Recruiter 16" /></div>
+            </div>
+          </div>
+          <button type="button" class="rec-arrow next" id="recNext" aria-label="Next recruiter"><i class="fa-solid fa-chevron-right"></i></button>
+          <div class="rec-dots" id="recDots"></div>
         </div>
       </div>
     </section>
@@ -609,6 +630,6 @@
 
   <div id="site-footer-mount"></div>
 
-  <script src="assets/js/site.js?v=20261202d"></script>
+  <script src="assets/js/site.js?v=20261202e"></script>
 </body>
 </html>

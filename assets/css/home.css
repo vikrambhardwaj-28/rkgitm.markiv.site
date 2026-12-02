@@ -203,9 +203,9 @@
 
 .action-card {
   background: #ffffff;
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
-  padding: 18px;
+  border-radius: 50px 0 50px 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+  padding: 20px 18px;
   text-align: center;
   border-bottom: 4px solid var(--rk-red);
   display: flex;
@@ -213,16 +213,20 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .action-card:hover {
   transform: translateY(-5px);
+  box-shadow: 0 10px 26px rgba(3, 16, 88, 0.22);
 }
 
 .action-card img {
   max-height: 92px;
   width: auto;
   object-fit: contain;
+  border-radius: 40px 0 40px 0;
+  transition: transform 0.3s ease;
 }
 
 .action-card span {
@@ -292,28 +296,56 @@
 /* About Split */
 .about-grid {
   display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  gap: 44px;
+  grid-template-columns: 0.94fr 1.06fr;
+  gap: 40px;
   align-items: center;
+}
+
+.about-content {
+  position: relative;
+}
+
+.about-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 240px;
+  height: 240px;
+  object-fit: contain;
+  opacity: 0.09;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.about-content > *:not(.about-watermark) {
+  position: relative;
+  z-index: 1;
 }
 
 .about-collage {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  grid-template-columns: 1.32fr 1fr;
+  gap: 12px;
 }
 
 .about-collage img {
   width: 100%;
-  height: 210px;
+  height: 232px;
   object-fit: cover;
-  border-radius: 10px;
+  border-radius: 0;
   box-shadow: var(--shadow-sm);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.about-collage img:hover {
+  transform: scale(1.02);
+  box-shadow: var(--shadow-md);
 }
 
 .about-collage img.tall {
   grid-row: span 2;
-  height: 434px;
+  height: 476px;
 }
 
 .about-content h2 {
@@ -357,11 +389,28 @@
   color: var(--rk-red);
 }
 
-/* Life at RKGITM Dark Band */
+/* Life at RKGITM Dark Carousel Band (Matching rkgitm.ac.in) */
 .life-band {
-  background: #0b0b0f;
+  position: relative;
+  background: #05060a;
   color: #ffffff;
-  padding: 64px 0;
+  padding: 64px 0 58px;
+  overflow: hidden;
+}
+
+.life-band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../images/home/life-2.jpg') center/cover no-repeat;
+  opacity: 0.24;
+  filter: grayscale(20%);
+  pointer-events: none;
+}
+
+.life-band > .container {
+  position: relative;
+  z-index: 1;
 }
 
 .life-band .section-title {
@@ -369,40 +418,95 @@
 }
 
 .life-band .section-subtitle {
-  color: #c7cad1;
+  color: #d4d7de;
 }
 
-.life-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
-}
-
-.life-card {
+.life-carousel-wrap {
   position: relative;
-  border-radius: 10px;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 56px;
+}
+
+.life-carousel-viewport {
   overflow: hidden;
-  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px 0 20px 0;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.52);
+  border: 2px solid rgba(255, 255, 255, 0.16);
 }
 
-.life-card img {
+.life-carousel-track {
+  display: flex;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.life-slide {
+  min-width: 100%;
+  position: relative;
+}
+
+.life-slide img {
   width: 100%;
-  height: 220px;
+  height: 470px;
   object-fit: cover;
-  transition: transform 0.35s ease;
-}
-
-.life-card:hover img {
-  transform: scale(1.06);
+  display: block;
 }
 
 .life-caption {
   position: absolute;
   inset: auto 0 0 0;
-  padding: 10px 14px;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
-  font-size: 13px;
+  padding: 16px 22px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.88));
+  font-family: 'Poppins', sans-serif;
+  font-size: 15px;
   font-weight: 600;
+  color: #ffffff;
+}
+
+.life-arrow {
+  position: absolute;
+  top: 46%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 38px;
+  cursor: pointer;
+  padding: 6px 10px;
+  z-index: 4;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.life-arrow:hover {
+  color: var(--rk-red);
+  transform: translateY(-50%) scale(1.12);
+}
+
+.life-arrow.prev { left: 0; }
+.life-arrow.next { right: 0; }
+
+.life-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.life-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.life-dot.active {
+  background: #ffffff;
+  transform: scale(1.3);
 }
 
 /* Programs Circle Cards */
@@ -413,28 +517,46 @@
 }
 
 .program-card {
+  position: relative;
+  overflow: hidden;
   background: #ffffff;
-  border: 1px solid var(--rk-border);
-  border-radius: var(--radius-md);
+  border: 1px solid #e6ebf5;
+  border-radius: 25px;
   padding: 26px 20px;
   text-align: center;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
   display: flex;
   flex-direction: column;
   align-items: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
+
+.program-card::before,
+.program-card::after {
+  content: '';
+  position: absolute;
+  width: 90px;
+  height: 22px;
+  background: linear-gradient(90deg, rgba(14, 165, 233, 0.16), rgba(3, 16, 88, 0.08));
+  transform: rotate(-32deg);
+  pointer-events: none;
+}
+
+.program-card::before { top: 18px; left: -26px; }
+.program-card::after { bottom: 18px; right: -26px; }
 
 .program-card:hover {
   transform: translateY(-5px);
   border-color: var(--rk-red);
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 10px 28px rgba(3, 16, 88, 0.16);
 }
 
 .program-card img.emblem {
-  width: 128px;
-  height: 128px;
+  width: 134px;
+  height: 134px;
   object-fit: contain;
   margin-bottom: 14px;
+  transition: transform 0.3s ease;
 }
 
 .program-card h3 {
@@ -526,6 +648,7 @@
   padding: 26px 20px;
   text-align: center;
   border-top: 4px solid var(--rk-navy);
+  transition: all 0.3s ease;
 }
 
 .feature-box:hover {
@@ -534,11 +657,20 @@
   box-shadow: var(--shadow-md);
 }
 
+.feature-box:hover h3 {
+  color: #0F24E0;
+}
+
 .feature-box img {
   width: 78px;
   height: 78px;
   object-fit: contain;
   margin: 0 auto 14px;
+  transition: transform 0.3s ease;
+}
+
+.feature-box:hover img {
+  transform: scale(1.08);
 }
 
 .feature-box h3 {
@@ -547,6 +679,7 @@
   font-weight: 700;
   color: var(--rk-navy);
   margin: 0 0 8px;
+  transition: color 0.3s ease;
 }
 
 .feature-box p {
@@ -555,34 +688,95 @@
   margin: 0;
 }
 
-/* Recruiters Grid */
+/* Recruiters Auto-Sliding Carousel (Matching rkgitm.ac.in) */
 .recruiters-band {
   background: #ffffff;
   border-top: 1px solid var(--rk-border);
 }
 
-.recruiters-grid {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 14px;
-  align-items: center;
+.recruiters-carousel-wrap {
+  position: relative;
+  padding: 0 42px;
+}
+
+.recruiters-viewport {
+  overflow: hidden;
+  width: 100%;
+}
+
+.recruiters-track {
+  display: flex;
+  gap: 20px;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
 .recruiter-tile {
+  flex: 0 0 calc((100% - 60px) / 4);
   background: #ffffff;
-  border: 1px solid var(--rk-border);
-  border-radius: 8px;
-  padding: 10px;
-  height: 74px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px 0 12px 0;
+  padding: 16px 18px;
+  height: 112px;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.recruiter-tile:hover {
+  border-color: var(--rk-red);
+  box-shadow: var(--shadow-sm);
 }
 
 .recruiter-tile img {
-  max-height: 52px;
+  max-height: 74px;
   width: auto;
   object-fit: contain;
+}
+
+.rec-arrow {
+  position: absolute;
+  top: 42%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: #111111;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 6px 8px;
+  z-index: 3;
+}
+
+.rec-arrow:hover {
+  color: var(--rk-red);
+}
+
+.rec-arrow.prev { left: 0; }
+.rec-arrow.next { right: 0; }
+
+.rec-dots {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 18px;
+}
+
+.rec-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  background: #cbd5e1;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.rec-dot.active {
+  background: #111111;
+  transform: scale(1.25);
 }
 
 /* Home Enquiry Split */
@@ -597,12 +791,11 @@
   .action-cards-grid,
   .programs-grid,
   .features-grid,
-  .faculty-preview-grid,
-  .life-grid {
+  .faculty-preview-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  .recruiters-grid {
-    grid-template-columns: repeat(4, 1fr);
+  .recruiter-tile {
+    flex: 0 0 calc((100% - 20px) / 2);
   }
   .about-grid,
   .enquiry-split,
@@ -637,8 +830,14 @@
   .hero-overlay-cta {
     display: none;
   }
-  .about-content {
-    order: -1;
+  .life-carousel-wrap {
+    padding: 0 34px;
+  }
+  .life-slide img {
+    height: 245px;
+  }
+  .life-arrow {
+    font-size: 28px;
   }
 }
 
@@ -680,7 +879,7 @@
     gap: 18px;
   }
   .action-card {
-    border-radius: 22px 0 22px 0;
+    border-radius: 40px 0 40px 10px;
     min-height: 146px;
     padding: 20px 18px;
     box-shadow: 0 6px 20px rgba(3, 16, 88, 0.14);
@@ -712,8 +911,7 @@
   }
   .programs-grid,
   .features-grid,
-  .faculty-preview-grid,
-  .life-grid {
+  .faculty-preview-grid {
     grid-template-columns: 1fr;
     gap: 18px;
   }
@@ -726,12 +924,11 @@
     width: 154px;
     height: 154px;
   }
-  .recruiters-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
+  .recruiters-carousel-wrap {
+    padding: 0 32px;
   }
   .recruiter-tile {
-    height: 64px;
-    padding: 8px;
+    flex: 0 0 100%;
+    height: 96px;
   }
 }

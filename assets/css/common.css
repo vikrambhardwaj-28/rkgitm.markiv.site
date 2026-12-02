@@ -761,6 +761,15 @@ img {
   50% { transform: scale(1.03); }
 }
 
+@keyframes rkElementorPulse {
+  25% { transform: scale(1.08); }
+  75% { transform: scale(0.94); }
+}
+
+@keyframes rkElementorPulseGrow {
+  to { transform: scale(1.1); }
+}
+
 .rk-anim {
   opacity: 0;
   will-change: transform, opacity;
@@ -771,29 +780,92 @@ img {
 }
 
 .rk-anim-zoom.rk-visible {
-  animation: rkZoomIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rkZoomIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .rk-anim-left.rk-visible {
-  animation: rkSlideInLeft 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rkSlideInLeft 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .rk-anim-right.rk-visible {
-  animation: rkSlideInRight 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rkSlideInRight 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .rk-anim-up.rk-visible {
-  animation: rkFadeInUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rkFadeInUp 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .rk-anim-bounce.rk-visible {
-  animation: rkBounceIn 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rkBounceIn 0.78s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.action-card:hover,
-.program-card:hover,
-.recruiter-tile:hover {
-  animation: rkPulseGlow 0.5s ease;
+.action-card:hover img {
+  animation: rkElementorPulse 1s linear infinite;
+}
+
+.program-card:hover img.emblem {
+  animation: rkElementorPulseGrow 0.3s linear infinite alternate;
+}
+
+.rk-lightbox-trigger {
+  cursor: zoom-in;
+}
+
+/* Fullscreen Photo Lightbox Modal (Matching Elementor Lightbox) */
+.rk-lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 7, 16, 0.92);
+  z-index: 2000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.rk-lightbox.open {
+  display: flex;
+  animation: rkZoomIn 0.22s ease;
+}
+
+.rk-lightbox-inner {
+  position: relative;
+  max-width: 960px;
+  width: 100%;
+  text-align: center;
+}
+
+.rk-lightbox-img {
+  max-height: 82vh;
+  max-width: 100%;
+  margin: 0 auto;
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  object-fit: contain;
+}
+
+.rk-lightbox-caption {
+  color: #ffffff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14.5px;
+  margin-top: 12px;
+}
+
+.rk-lightbox-close {
+  position: absolute;
+  top: -14px;
+  right: 0;
+  background: var(--rk-red);
+  color: #ffffff;
+  border: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 @media (prefers-reduced-motion: reduce) {
