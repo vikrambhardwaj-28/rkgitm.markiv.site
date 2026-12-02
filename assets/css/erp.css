@@ -1,0 +1,368 @@
+/* RKGITM ERP Portal Page Styles (erp.html) */
+
+.erp-hero {
+  padding: 36px 0;
+}
+
+.erp-shell {
+  background: #f3f5f9;
+  padding: 36px 0 64px;
+  min-height: 70vh;
+}
+
+.erp-login-wrap {
+  max-width: 1020px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 0.92fr 1.18fr;
+  background: #ffffff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--rk-border);
+}
+
+.erp-login-aside {
+  background: linear-gradient(155deg, #031058, #2e2260 68%, #e13029 140%);
+  color: #ffffff;
+  padding: 36px 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.erp-aside-logo {
+  background: #ffffff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  max-width: 240px;
+  margin-bottom: 22px;
+}
+
+.erp-aside-badge {
+  font-size: 11px;
+  padding: 4px 10px;
+}
+
+.erp-aside-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 26px;
+  margin: 12px 0 10px;
+  color: #ffffff;
+}
+
+.erp-aside-text {
+  font-size: 14.5px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.erp-aside-list {
+  padding-left: 18px;
+  font-size: 13.8px;
+  color: rgba(255, 255, 255, 0.92);
+  display: grid;
+  gap: 8px;
+}
+
+.erp-aside-help {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.8);
+  margin-top: 24px;
+}
+
+.erp-login-form-box {
+  padding: 32px 32px;
+}
+
+.erp-auth-heading {
+  margin: 0 0 6px;
+  color: var(--rk-navy);
+  font-family: 'Poppins', sans-serif;
+}
+
+.erp-auth-sub {
+  margin: 0 0 18px;
+  font-size: 13.5px;
+  color: var(--rk-muted);
+}
+
+.role-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.role-tab {
+  border: 1px solid var(--rk-border);
+  background: #f8fafc;
+  color: var(--rk-navy);
+  padding: 10px 8px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.role-tab.active {
+  background: var(--rk-red);
+  border-color: var(--rk-red);
+  color: #ffffff;
+}
+
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 18px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 8px;
+}
+
+.mode-btn {
+  border: none;
+  background: transparent;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--rk-navy);
+  cursor: pointer;
+}
+
+.mode-btn.active {
+  background: #ffffff;
+  color: var(--rk-red);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.erp-alert {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.erp-alert.error {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.erp-alert.success {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+.erp-workspace {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.erp-sidebar {
+  background: #031058;
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 20px 14px;
+  position: sticky;
+  top: 96px;
+}
+
+.erp-user-badge {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 16px;
+  font-size: 13.5px;
+}
+
+.erp-user-role {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #ffd43b;
+  font-weight: 700;
+}
+
+.erp-user-name {
+  font-size: 16px;
+  font-weight: 800;
+  margin: 2px 0;
+}
+
+.erp-user-meta {
+  font-size: 12.2px;
+  opacity: 0.86;
+}
+
+.erp-nav-btn {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.85);
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13.8px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.erp-nav-btn:hover,
+.erp-nav-btn.active {
+  background: var(--rk-red);
+  color: #ffffff;
+}
+
+.erp-sidebar-divider {
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  margin: 14px 0;
+}
+
+.erp-logout-btn {
+  color: #fecaca;
+}
+
+.erp-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.erp-stat-card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 18px;
+  border: 1px solid var(--rk-border);
+  border-left: 4px solid var(--rk-navy);
+  box-shadow: var(--shadow-sm);
+}
+
+.erp-stat-card.red { border-left-color: var(--rk-red); }
+.erp-stat-card.green { border-left-color: #16a34a; }
+.erp-stat-card.gold { border-left-color: #eab308; }
+
+.erp-stat-label {
+  font-size: 12px;
+  color: var(--rk-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.erp-stat-num {
+  font-family: 'Poppins', sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--rk-navy);
+}
+
+.erp-filter-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--rk-border);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 18px;
+}
+
+.erp-filter-bar .form-group label {
+  font-size: 11.5px;
+  text-transform: uppercase;
+}
+
+.erp-filter-bar select,
+.erp-filter-bar input {
+  padding: 8px 10px;
+  font-size: 13.5px;
+}
+
+.erp-cell-input {
+  width: 68px;
+  padding: 6px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.erp-cell-input:focus {
+  outline: none;
+  border-color: var(--rk-red);
+}
+
+.erp-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.erp-btn-sm {
+  padding: 7px 13px;
+  font-size: 12.5px;
+}
+
+.progress-bar {
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #16a34a;
+}
+
+.progress-fill.warn { background: #e13029; }
+
+.status-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.status-pill.ok { background: #dcfce7; color: #166534; }
+.status-pill.warn { background: #fee2e2; color: #991b1b; }
+.status-pill.info { background: #dbeafe; color: #1e40af; }
+
+@media (max-width: 1020px) {
+  .erp-login-wrap,
+  .erp-workspace {
+    grid-template-columns: 1fr;
+  }
+  .erp-filter-bar {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .erp-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .erp-sidebar {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .erp-stats,
+  .erp-filter-bar {
+    grid-template-columns: 1fr;
+  }
+}

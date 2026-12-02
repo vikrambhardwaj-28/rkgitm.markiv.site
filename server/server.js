@@ -1,0 +1,241 @@
+const path = require('node:path');
+const crypto = require('node:crypto');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
+
+const express = require('express');
+const cors = require('cors');
+const { createDatabaseRepository } = require('./db');
+
+const app = express();
+const db = createDatabaseRepository();
+const PORT = Number(process.env.PORT || 3000);
+const TOKEN_SECRET = process.env.TOKEN_SECRET || 'rkgitm-college-code-333-secret';
+
+app.use(cors());
+app.use(express.json());
+app.use(express.static(path.join(__dirname, '..')));
+
+function signToken(payload) {
+  const data = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const sig = crypto.createHmac('sha256', TOKEN_SECRET).update(data).digest('base64url');
+  return `${data}.${sig}`;
+}
+
+function verifyToken(token) {
+  if (!token || token.indexOf('.') === -1) return null;
+  const [data, sig] = token.split('.');
+  const expected = crypto.createHmac('sha256', TOKEN_SECRET).update(data).digest('base64url');
+  if (sig !== expected) return null;
+  try {
+    return JSON.parse(Buffer.from(data, 'base64url').toString('utf8'));
+  } catch (e) {
+    return null;
+  }
+}
+
+function requireAuth(roles) {
+  return (req, res, next) => {
+    const auth = req.headers.authorization || '';
+    const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
+    const decoded = verifyToken(token);
+    if (!decoded) {
+      return res.status(401).json({ ok: false, error: 'Authentication required. Please sign in.' });
+    }
+    if (roles && roles.indexOf(decoded.role) === -1) {
+      return res.status(403).json({ ok: false, error: 'Access denied for role: ' + decoded.role });
+    }
+    req.user = decoded;
+    next();
+  };
+}
+
+app.get('/api/health', async (req, res) => {
+  try {
+    await db.healthCheck();
+    res.json({
+      ok: true,
+      dialect: db.dialect,
+      cloudConnected: ['mongodb', 'postgres', 'mysql'].includes(db.dialect)
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, dialect: db.dialect, error: err.message });
+  }
+});
+
+app.post('/api/auth/register-faculty', async (req, res) => {
+  try {
+    const p = req.body || {};
+    if (!p.empId || !p.password || !p.name) {
+      return res.status(400).json({ ok: false, error: 'Employee ID, Full Name, and Password are required.' });
+    }
+    const result = await db.registerFaculty(p);
+    if (result.conflict) {
+      return res.status(409).json({ ok: false, error: `Faculty Employee ID "${p.empId.trim().toUpperCase()}" already exists.` });
+    }
+    res.json({ ok: true, token: signToken({ role: 'faculty', id: result.user.empId }), user: result.user });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/auth/register-student', async (req, res) => {
+  try {
+    const p = req.body || {};
+    if (!p.rollNo || !p.password || !p.name) {
+      return res.status(400).json({ ok: false, error: 'AKTU Roll No., Full Name, and Password are required.' });
+    }
+    const result = await db.registerStudent(p);
+    if (result.conflict) {
+      return res.status(409).json({ ok: false, error: `Student Roll No. "${p.rollNo.trim()}" already exists. Please sign in.` });
+    }
+    res.json({ ok: true, token: signToken({ role: 'student', id: result.user.rollNo }), user: result.user });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const { role, id, password } = req.body || {};
+    if (!role || !id || !password) {
+      return res.status(400).json({ ok: false, error: 'Role, ID, and Password are required.' });
+    }
+    const result = await db.login(role, id, password);
+    if (!result) {
+      return res.status(401).json({ ok: false, error: 'Invalid credentials. Please check your ID and Password.' });
+    }
+    res.json({ ok: true, token: signToken({ role, id: result.id }), user: result.user });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.get('/api/students', requireAuth(['faculty', 'admin']), async (req, res) => {
+  try {
+    const students = await db.getStudents(req.query);
+    res.json({ ok: true, students });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.get('/api/students/:rollNo', requireAuth(['student', 'faculty', 'admin']), async (req, res) => {
+  try {
+    const rollNo = req.params.rollNo;
+    if (req.user.role === 'student' && req.user.id !== rollNo) {
+      return res.status(403).json({ ok: false, error: 'Students can only view their own profile.' });
+    }
+    const student = await db.getStudentByRoll(rollNo);
+    if (!student) return res.status(404).json({ ok: false, error: 'Student not found.' });
+    res.json({ ok: true, student });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/students', requireAuth(['faculty', 'admin']), async (req, res) => {
+  try {
+    const p = req.body || {};
+    if (!p.rollNo || !p.name) {
+      return res.status(400).json({ ok: false, error: 'Roll No. and Student Name are required.' });
+    }
+    const result = await db.upsertStudent(p);
+    res.json({ ok: true, ...result });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/subjects/metrics', requireAuth(['faculty', 'admin']), async (req, res) => {
+  try {
+    const updates = Array.isArray(req.body.updates) ? req.body.updates : [];
+    await db.updateSubjectMetrics(updates);
+    res.json({ ok: true, count: updates.length });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/attendance/daily', requireAuth(['faculty', 'admin']), async (req, res) => {
+  try {
+    const { subjectCode, attendanceByRoll } = req.body || {};
+    await db.markDailyAttendance(subjectCode, attendanceByRoll);
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.get('/api/notices', async (req, res) => {
+  try {
+    res.json({ ok: true, notices: await db.getNotices() });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/notices', requireAuth(['faculty', 'admin']), async (req, res) => {
+  try {
+    const { title, audience, body, by } = req.body || {};
+    if (!title || !body) return res.status(400).json({ ok: false, error: 'Title and body are required.' });
+    await db.addNotice({ title, audience, body, by: by || req.user.id });
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/enquiries', async (req, res) => {
+  try {
+    const { FullName, PhoneNumber, course } = req.body || {};
+    if (!FullName || !PhoneNumber || !course) {
+      return res.status(400).json({ ok: false, error: 'Full Name, Phone Number, and Course are required.' });
+    }
+    await db.addEnquiry(req.body);
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.get('/api/enquiries', requireAuth(['faculty', 'admin']), async (req, res) => {
+  try {
+    res.json({ ok: true, enquiries: await db.getEnquiries() });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.get('/api/faculties', requireAuth(['faculty', 'admin']), async (req, res) => {
+  try {
+    res.json({ ok: true, faculties: await db.getAllFaculties() });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.get('/api/admin/export', requireAuth(['admin']), async (req, res) => {
+  try {
+    res.json(await db.exportAll());
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/admin/reset', requireAuth(['admin']), async (req, res) => {
+  try {
+    await db.resetAll();
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+db.init().then(() => {
+  app.listen(PORT, () => {
+    console.log(`RKGITM Website & ERP Server running at http://localhost:${PORT} [DB Dialect: ${db.dialect}]`);
+  });
+}).catch((err) => {
+  console.error('Database initialization failed:', err);
+  process.exit(1);
+});

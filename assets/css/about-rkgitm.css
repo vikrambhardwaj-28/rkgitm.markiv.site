@@ -1,0 +1,55 @@
+/* About RKGITM Page Styles (about-rkgitm.html) */
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 44px;
+  align-items: center;
+}
+
+.about-photo {
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+  width: 100%;
+  object-fit: cover;
+}
+
+.about-content h2 {
+  font-family: 'Poppins', sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--rk-navy);
+  margin: 0 0 14px;
+}
+
+.about-quote {
+  background: #fff5f5;
+  border-left: 4px solid var(--rk-red);
+  padding: 14px 18px;
+  border-radius: 0 8px 8px 0;
+  font-style: italic;
+  color: #222;
+  margin-bottom: 16px;
+}
+
+.facilities-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+  font-size: 14.5px;
+}
+
+.achievements-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14.5px;
+  display: grid;
+  gap: 6px;
+}
+
+@media (max-width: 1060px) {
+  .about-grid {
+    grid-template-columns: 1fr;
+  }
+}

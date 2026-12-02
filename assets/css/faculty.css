@@ -1,0 +1,127 @@
+/* Faculty Directory Page Styles (faculty.html) */
+
+.faculty-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.filter-btn {
+  border: 1px solid var(--rk-navy);
+  background: #ffffff;
+  color: var(--rk-navy);
+  padding: 8px 16px;
+  border-radius: 24px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter-btn.active,
+.filter-btn:hover {
+  background: var(--rk-red);
+  border-color: var(--rk-red);
+  color: #ffffff;
+}
+
+.faculty-search-row {
+  max-width: 440px;
+  margin: 0 auto 30px;
+}
+
+.faculty-search-row input {
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 14.5px;
+}
+
+.faculty-dept-block {
+  margin-bottom: 42px;
+}
+
+.dept-heading {
+  font-family: 'Poppins', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--rk-navy);
+  border-left: 5px solid var(--rk-red);
+  padding-left: 14px;
+  margin: 0 0 20px;
+}
+
+.faculty-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.faculty-card {
+  background: #ffffff;
+  border: 1px solid var(--rk-border);
+  border-radius: var(--radius-md);
+  padding: 22px 16px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.faculty-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--rk-red);
+}
+
+.faculty-card img {
+  width: 114px;
+  height: 114px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 0 auto 12px;
+  border: 3px solid #eef2ff;
+}
+
+.faculty-card h4 {
+  font-family: 'Poppins', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--rk-navy);
+  margin: 0 0 6px;
+}
+
+.faculty-qual {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--rk-red);
+  margin: 0 0 4px;
+}
+
+.faculty-exp {
+  font-size: 12.8px;
+  color: var(--rk-muted);
+  margin: 0;
+}
+
+.hod-tag {
+  display: inline-block;
+  margin-top: 8px;
+  background: #eef2ff;
+  color: var(--rk-navy);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 12px;
+}
+
+@media (max-width: 1060px) {
+  .faculty-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .faculty-grid {
+    grid-template-columns: 1fr;
+  }
+}

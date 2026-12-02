@@ -1,0 +1,19 @@
+/* All Courses Page Styles (courses.html) */
+
+.courses-table-wrap {
+  margin-bottom: 36px;
+}
+
+.course-highlight-card p {
+  font-size: 14.2px;
+  margin: 0;
+}
+
+.courses-cta-row {
+  text-align: center;
+  margin-top: 32px;
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}

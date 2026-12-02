@@ -1,0 +1,44 @@
+/* Fee Structure Page Styles (fee-structure.html) */
+
+.fee-note-box {
+  background: #fffbeb;
+  border-color: #fde68a;
+  margin-bottom: 36px;
+}
+
+.fee-note-box p {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.fee-note-box p:last-child {
+  margin-bottom: 0;
+}
+
+.bank-card-navy {
+  border-top: 4px solid var(--rk-navy);
+}
+
+.bank-card-red {
+  border-top: 4px solid var(--rk-red);
+}
+
+.bank-details-table {
+  width: 100%;
+  font-size: 14.5px;
+  border-collapse: collapse;
+}
+
+.bank-details-table td {
+  padding: 6px 0;
+}
+
+.bank-details-table td:first-child {
+  color: var(--rk-muted);
+}
+
+.circular-img {
+  border: 1px solid var(--rk-border);
+  border-radius: 8px;
+  width: 100%;
+}

@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: rkgitm-erp
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: DB_DIALECT
+        value: mongodb
+      - key: MONGODB_DB_NAME
+        value: rkgitm_erp
+      - key: MONGODB_URI
+        sync: false
+      - key: TOKEN_SECRET
+        generateValue: true

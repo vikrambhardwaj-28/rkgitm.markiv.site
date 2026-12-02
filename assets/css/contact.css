@@ -1,0 +1,30 @@
+/* Contact Page Styles (contact.html) */
+
+.contact-info-card {
+  border-top: 4px solid var(--rk-navy);
+}
+
+.contact-info-title {
+  margin: 0 0 12px;
+  color: var(--rk-navy);
+  font-family: 'Poppins', sans-serif;
+}
+
+.contact-info-list {
+  display: grid;
+  gap: 14px;
+  font-size: 14.5px;
+}
+
+.contact-map-frame {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--rk-border);
+}
+
+.contact-map-frame iframe {
+  width: 100%;
+  height: 320px;
+  border: 0;
+  display: block;
+}
