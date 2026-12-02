@@ -1024,7 +1024,7 @@ img {
   .footer-bottom {
     background: var(--rk-red);
     color: #ffffff;
-    padding: 14px 0 62px;
+    padding: 12px 0;
     border-top: none;
     text-align: center;
   }
@@ -1033,11 +1033,6 @@ img {
     font-size: 13px;
   }
   .floating-erp-tab {
-    display: inline-flex;
-    right: 12px;
-    bottom: 14px;
-    padding: 9px 14px;
-    font-size: 12px;
-    border-width: 1.5px;
+    display: none;
   }
 }

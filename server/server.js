@@ -71,10 +71,17 @@ app.get(Object.keys(CLEAN_PAGE_MAP), (req, res, next) => {
     const safeCode = gscCode.replace(/"/g, '');
     html = html.replace('</head>', `  <meta name="google-site-verification" content="${safeCode}" />\n</head>`);
   }
+  res.setHeader('Cache-Control', 'no-cache, must-revalidate');
   res.type('text/html').send(html);
 });
 
-app.use(express.static(WEB_ROOT));
+app.use(express.static(WEB_ROOT, {
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith('.css') || filePath.endsWith('.js') || filePath.endsWith('.html')) {
+      res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+    }
+  }
+}));
 
 function signToken(payload) {
   const data = Buffer.from(JSON.stringify(payload)).toString('base64url');
