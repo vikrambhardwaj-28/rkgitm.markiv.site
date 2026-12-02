@@ -49,8 +49,55 @@ function requireAuth(roles) {
   };
 }
 
+let dbReady = false;
+let dbError = null;
+let initPromise = null;
+
+async function ensureDbReady() {
+  if (dbReady) return true;
+  if (!initPromise) {
+    initPromise = db.init()
+      .then(() => {
+        dbReady = true;
+        dbError = null;
+        console.log(`Database connected successfully [DB Dialect: ${db.dialect}]`);
+        return true;
+      })
+      .catch((err) => {
+        dbReady = false;
+        dbError = err.message;
+        initPromise = null;
+        console.error(`Database connection error [${db.dialect}]:`, err.message);
+        return false;
+      });
+  }
+  return initPromise;
+}
+
+app.use('/api', async (req, res, next) => {
+  if (req.path === '/health') return next();
+  const ok = await ensureDbReady();
+  if (!ok) {
+    return res.status(503).json({
+      ok: false,
+      dialect: db.dialect,
+      error: 'Database connecting/unavailable: ' + (dbError || 'Check MongoDB Atlas Network Access (0.0.0.0/0) and MONGODB_URI.')
+    });
+  }
+  next();
+});
+
 app.get('/api/health', async (req, res) => {
   try {
+    const ok = await ensureDbReady();
+    if (!ok) {
+      return res.status(200).json({
+        ok: false,
+        dialect: db.dialect,
+        cloudConnected: false,
+        error: dbError || 'Database not connected yet. Allow 0.0.0.0/0 in MongoDB Atlas Network Access.'
+      });
+    }
     await db.healthCheck();
     res.json({
       ok: true,
@@ -58,7 +105,7 @@ app.get('/api/health', async (req, res) => {
       cloudConnected: ['mongodb', 'postgres', 'mysql'].includes(db.dialect)
     });
   } catch (err) {
-    res.status(500).json({ ok: false, dialect: db.dialect, error: err.message });
+    res.status(200).json({ ok: false, dialect: db.dialect, cloudConnected: false, error: err.message });
   }
 });
 
@@ -231,11 +278,7 @@ app.post('/api/admin/reset', requireAuth(['admin']), async (req, res) => {
   }
 });
 
-db.init().then(() => {
-  app.listen(PORT, () => {
-    console.log(`RKGITM Website & ERP Server running at http://localhost:${PORT} [DB Dialect: ${db.dialect}]`);
-  });
-}).catch((err) => {
-  console.error('Database initialization failed:', err);
-  process.exit(1);
+app.listen(PORT, () => {
+  console.log(`RKGITM Website & ERP Server running at http://localhost:${PORT} [DB Dialect: ${db.dialect}]`);
+  ensureDbReady();
 });

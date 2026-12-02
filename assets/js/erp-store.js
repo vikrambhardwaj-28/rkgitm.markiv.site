@@ -42,6 +42,7 @@
 
   var apiAvailable = null; // null = unchecked, true/false
   var dbDialect = 'localStorage';
+  var dbErrorMsg = '';
 
   function getToken() {
     return sessionStorage.getItem(TOKEN_KEY) || '';
@@ -63,9 +64,10 @@
       var res = await fetch('/api/health');
       if (res.ok) {
         var data = await res.json();
-        if (data && data.ok) {
+        if (data && data.dialect) {
           apiAvailable = true;
-          dbDialect = data.dialect || 'sqlite';
+          dbDialect = data.ok ? data.dialect : (data.dialect + '-pending');
+          dbErrorMsg = data.ok ? '' : (data.error || 'Database connecting...');
           return true;
         }
       }
@@ -156,10 +158,15 @@
 
     getStatusLabel: function () {
       if (dbDialect === 'mongodb') return 'Cloud MongoDB Connected';
+      if (dbDialect === 'mongodb-pending') return 'MongoDB Pending (Allow 0.0.0.0/0 in Atlas)';
       if (dbDialect === 'postgres') return 'Cloud PostgreSQL Connected';
       if (dbDialect === 'mysql') return 'Cloud MySQL Connected';
       if (dbDialect === 'sqlite') return 'Node SQL DB (SQLite • MongoDB Ready)';
       return 'Browser Local Storage';
+    },
+
+    getLastError: function () {
+      return dbErrorMsg;
     },
 
     clearAuth: function () {

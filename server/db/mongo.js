@@ -14,7 +14,11 @@ class MongoRepository {
     this.dialect = 'mongodb';
     this.uri = uri;
     this.dbName = dbName || 'rkgitm_erp';
-    this.client = new MongoClient(this.uri);
+    this.client = new MongoClient(this.uri, {
+      serverSelectionTimeoutMS: 10000,
+      connectTimeoutMS: 10000,
+      family: 4
+    });
     this.db = null;
   }
 
