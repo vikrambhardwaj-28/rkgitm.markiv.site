@@ -639,6 +639,105 @@ img {
   transform: translateY(-2px);
 }
 
+/* Official RKGITM / Elementor Scroll & Hover Animations */
+.page-hero-crest {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #ffffff;
+  padding: 4px;
+  margin: 0 auto 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  object-fit: contain;
+  animation: rkBounceIn 0.7s ease both;
+}
+
+.erp-sidebar-logo {
+  width: 100%;
+  max-width: 210px;
+  margin: 0 auto 14px;
+  background: #ffffff;
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+
+@keyframes rkZoomIn {
+  from { opacity: 0; transform: scale(0.88); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes rkSlideInLeft {
+  from { opacity: 0; transform: translate3d(-44px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes rkSlideInRight {
+  from { opacity: 0; transform: translate3d(44px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes rkFadeInUp {
+  from { opacity: 0; transform: translate3d(0, 28px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes rkBounceIn {
+  0% { opacity: 0; transform: scale(0.72); }
+  60% { opacity: 1; transform: scale(1.04); }
+  80% { transform: scale(0.98); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes rkPulseGlow {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+.rk-anim {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.rk-anim.rk-visible {
+  opacity: 1;
+}
+
+.rk-anim-zoom.rk-visible {
+  animation: rkZoomIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rk-anim-left.rk-visible {
+  animation: rkSlideInLeft 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rk-anim-right.rk-visible {
+  animation: rkSlideInRight 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rk-anim-up.rk-visible {
+  animation: rkFadeInUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rk-anim-bounce.rk-visible {
+  animation: rkBounceIn 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.action-card:hover,
+.program-card:hover,
+.recruiter-tile:hover {
+  animation: rkPulseGlow 0.5s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rk-anim {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+  .ticker-track {
+    animation: none !important;
+  }
+}
+
 @media (max-width: 1060px) {
   .footer-grid {
     grid-template-columns: repeat(2, 1fr);

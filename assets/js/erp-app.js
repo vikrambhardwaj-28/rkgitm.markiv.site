@@ -889,6 +889,7 @@
     root.innerHTML = `
       <div class="erp-workspace">
         <aside class="erp-sidebar">
+          <img src="assets/images/home/logo.png" alt="RKGITM Logo" class="erp-sidebar-logo" />
           <div class="erp-user-badge">
             <div class="erp-user-role">${role} PORTAL</div>
             <div class="erp-user-name">${sidebarTitle}</div>

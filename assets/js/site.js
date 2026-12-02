@@ -261,11 +261,62 @@
     });
   }
 
+  function injectPageHeroCrest() {
+    var heroContainer = document.querySelector('.page-hero .container');
+    if (!heroContainer || heroContainer.querySelector('.page-hero-crest')) return;
+    var crest = document.createElement('img');
+    crest.src = 'assets/images/home/favicon.jpg';
+    crest.alt = 'RKGITM Crest';
+    crest.className = 'page-hero-crest';
+    heroContainer.insertBefore(crest, heroContainer.firstChild);
+  }
+
+  function initScrollAnimations() {
+    var rules = [
+      { selector: '.welcome-band h2, .section-title-wrap', cls: 'rk-anim-zoom' },
+      { selector: '.about-collage, .bank-card-navy, .contact-info-card', cls: 'rk-anim-left' },
+      { selector: '.about-content, .bank-card-red, .form-card', cls: 'rk-anim-right' },
+      { selector: '.action-card, .program-card, .btech-card, .faculty-card, .faculty-mini-card, .life-card', cls: 'rk-anim-zoom', stagger: true },
+      { selector: '.feature-box', cls: 'rk-anim-bounce', stagger: true },
+      { selector: '.recruiter-tile, .info-card, .table-wrap, .erp-banner', cls: 'rk-anim-up', stagger: true }
+    ];
+
+    var targets = [];
+    rules.forEach(function (rule) {
+      document.querySelectorAll(rule.selector).forEach(function (el, idx) {
+        if (el.classList.contains('rk-anim')) return;
+        el.classList.add('rk-anim', rule.cls);
+        if (rule.stagger) {
+          el.style.animationDelay = ((idx % 4) * 90) + 'ms';
+        }
+        targets.push(el);
+      });
+    });
+
+    if (!('IntersectionObserver' in window)) {
+      targets.forEach(function (el) { el.classList.add('rk-visible'); });
+      return;
+    }
+
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('rk-visible');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.01, rootMargin: '0px 0px 40px 0px' });
+
+    targets.forEach(function (el) { obs.observe(el); });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     renderHeader();
     renderFooter();
+    injectPageHeroCrest();
     initNav();
     initSlider();
     initEnquiryForms();
+    initScrollAnimations();
   });
 })();
