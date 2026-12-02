@@ -1,6 +1,6 @@
 const { MongoClient } = require('mongodb');
 const bcrypt = require('bcryptjs');
-const { SUBJECTS_BY_BRANCH, createEmptySubjects, getSeedDataset } = require('./seed-data');
+const { SUBJECTS_BY_BRANCH, getDefaultSubjectsList, createEmptySubjects, getSeedDataset } = require('./seed-data');
 
 const SEM_MAP = {
   '1st Year': 'Sem I',
@@ -35,7 +35,8 @@ class MongoRepository {
       this.col('faculties').createIndex({ empId: 1 }, { unique: true }),
       this.col('admins').createIndex({ adminId: 1 }, { unique: true }),
       this.col('students').createIndex({ rollNo: 1 }, { unique: true }),
-      this.col('students').createIndex({ year: 1, branch: 1, section: 1 })
+      this.col('students').createIndex({ year: 1, branch: 1, section: 1 }),
+      this.col('subjects').createIndex({ branch: 1, code: 1 }, { unique: true })
     ]);
 
     await this.seedIfEmpty();
@@ -52,11 +53,18 @@ class MongoRepository {
 
   async seedIfEmpty() {
     const adminCount = await this.col('admins').countDocuments();
-    if (adminCount > 0) return;
-
-    const seed = await getSeedDataset();
-    if (seed.admins.length) {
-      await this.col('admins').insertMany(seed.admins.map((a) => ({ ...a, createdAt: new Date() })));
+    if (adminCount === 0) {
+      const seed = await getSeedDataset();
+      if (seed.admins.length) {
+        await this.col('admins').insertMany(seed.admins.map((a) => ({ ...a, createdAt: new Date() })));
+      }
+    }
+    const subCount = await this.col('subjects').countDocuments();
+    if (subCount === 0) {
+      const defaults = getDefaultSubjectsList();
+      if (defaults.length) {
+        await this.col('subjects').insertMany(defaults.map((s) => ({ ...s, createdAt: new Date() })));
+      }
     }
   }
 
@@ -311,6 +319,53 @@ class MongoRepository {
       };
       await this.col('students').updateOne({ rollNo }, { $set: { [`subjects.${subjectCode}`]: next } });
     }
+  }
+
+  async getSubjects({ branch, year } = {}) {
+    const filter = {};
+    if (branch && branch !== 'ALL') filter.branch = branch;
+    const docs = await this.col('subjects').find(filter).sort({ branch: 1, code: 1 }).toArray();
+    let list = docs.map(({ _id, branch: b, code, name, year: y, maxSessional, maxPut, addedBy }) => ({
+      branch: b,
+      code,
+      name,
+      year: y || 'ALL',
+      maxSessional: Number(maxSessional || 30),
+      maxPut: Number(maxPut || 70),
+      addedBy: addedBy || 'Faculty'
+    }));
+    if (year && year !== 'ALL') {
+      list = list.filter((s) => !s.year || s.year === 'ALL' || s.year === year);
+    }
+    return list;
+  }
+
+  async addSubject(payload) {
+    const branch = (payload.branch || 'CSE').trim();
+    const code = (payload.code || '').trim().toUpperCase();
+    const name = (payload.name || '').trim();
+    if (!code || !name) return { error: 'Subject Code and Subject Name are required.' };
+
+    const existing = await this.col('subjects').findOne({ branch, code });
+    if (existing) {
+      return { conflict: true, error: `Subject "${code}" already exists in ${branch}.` };
+    }
+    const doc = {
+      branch,
+      code,
+      name,
+      year: payload.year || 'ALL',
+      maxSessional: Number(payload.maxSessional || 30),
+      maxPut: Number(payload.maxPut || 70),
+      addedBy: payload.addedBy || 'Faculty',
+      createdAt: new Date()
+    };
+    await this.col('subjects').insertOne(doc);
+    return { subject: { branch: doc.branch, code: doc.code, name: doc.name, year: doc.year, maxSessional: doc.maxSessional, maxPut: doc.maxPut, addedBy: doc.addedBy } };
+  }
+
+  async deleteSubject(branch, code) {
+    await this.col('subjects').deleteOne({ branch: branch.trim(), code: code.trim().toUpperCase() });
   }
 
   async getNotices() {

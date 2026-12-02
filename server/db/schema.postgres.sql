@@ -74,3 +74,15 @@ CREATE TABLE IF NOT EXISTS enquiries (
   course VARCHAR(100) NOT NULL,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS subjects (
+  branch VARCHAR(40) NOT NULL,
+  code VARCHAR(32) NOT NULL,
+  name VARCHAR(160) NOT NULL,
+  year VARCHAR(32) DEFAULT 'ALL',
+  max_sessional INTEGER DEFAULT 30,
+  max_put INTEGER DEFAULT 70,
+  added_by VARCHAR(150) DEFAULT 'Faculty',
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  PRIMARY KEY (branch, code)
+);

@@ -220,6 +220,36 @@ app.post('/api/attendance/daily', requireAuth(['faculty', 'admin']), async (req,
   }
 });
 
+app.get('/api/subjects', async (req, res) => {
+  try {
+    const subjects = await db.getSubjects({ branch: req.query.branch, year: req.query.year });
+    res.json({ ok: true, subjects });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/subjects', requireAuth(['faculty', 'admin']), async (req, res) => {
+  try {
+    const p = req.body || {};
+    const result = await db.addSubject({ ...p, addedBy: p.addedBy || req.user.id });
+    if (result.error && !result.conflict) return res.status(400).json({ ok: false, error: result.error });
+    if (result.conflict) return res.status(409).json({ ok: false, error: result.error });
+    res.json({ ok: true, subject: result.subject });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.delete('/api/subjects/:branch/:code', requireAuth(['faculty', 'admin']), async (req, res) => {
+  try {
+    await db.deleteSubject(req.params.branch, req.params.code);
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 app.get('/api/notices', async (req, res) => {
   try {
     res.json({ ok: true, notices: await db.getNotices() });

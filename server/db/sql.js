@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const bcrypt = require('bcryptjs');
-const { SUBJECTS_BY_BRANCH, createEmptySubjects, getSeedDataset } = require('./seed-data');
+const { SUBJECTS_BY_BRANCH, getDefaultSubjectsList, createEmptySubjects, getSeedDataset } = require('./seed-data');
 
 const SEM_MAP = {
   '1st Year': 'Sem I',
@@ -111,6 +111,12 @@ class SqlRepository {
           phone_number TEXT NOT NULL, email TEXT DEFAULT '', course TEXT NOT NULL,
           created_at TEXT DEFAULT CURRENT_TIMESTAMP
         );
+        CREATE TABLE IF NOT EXISTS subjects (
+          branch TEXT NOT NULL, code TEXT NOT NULL, name TEXT NOT NULL,
+          year TEXT DEFAULT 'ALL', max_sessional INTEGER DEFAULT 30, max_put INTEGER DEFAULT 70,
+          added_by TEXT DEFAULT 'Faculty', created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+          PRIMARY KEY (branch, code)
+        );
       `);
     }
     await this.seedIfEmpty();
@@ -138,14 +144,23 @@ class SqlRepository {
 
   async seedIfEmpty() {
     const existing = await this.query('SELECT COUNT(*) AS cnt FROM admins');
-    if (Number(existing[0].cnt) > 0) return;
-
-    const seed = await getSeedDataset();
-    for (const a of seed.admins) {
-      await this.query(
-        'INSERT INTO admins (admin_id, password_hash, name, role_title) VALUES (?, ?, ?, ?)',
-        [a.adminId, a.passwordHash, a.name, a.roleTitle]
-      );
+    if (Number(existing[0].cnt) === 0) {
+      const seed = await getSeedDataset();
+      for (const a of seed.admins) {
+        await this.query(
+          'INSERT INTO admins (admin_id, password_hash, name, role_title) VALUES (?, ?, ?, ?)',
+          [a.adminId, a.passwordHash, a.name, a.roleTitle]
+        );
+      }
+    }
+    const subCnt = await this.query('SELECT COUNT(*) AS cnt FROM subjects');
+    if (Number(subCnt[0].cnt) === 0) {
+      for (const s of getDefaultSubjectsList()) {
+        await this.query(
+          'INSERT INTO subjects (branch, code, name, year, max_sessional, max_put, added_by) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          [s.branch, s.code, s.name, s.year, s.maxSessional, s.maxPut, s.addedBy]
+        );
+      }
     }
   }
 
@@ -344,6 +359,51 @@ class SqlRepository {
         ta: Number(cur.ta || 0)
       });
     }
+  }
+
+  async getSubjects({ branch, year } = {}) {
+    const clauses = [];
+    const params = [];
+    if (branch && branch !== 'ALL') { clauses.push('branch = ?'); params.push(branch); }
+    const where = clauses.length ? ' WHERE ' + clauses.join(' AND ') : '';
+    const rows = await this.query('SELECT branch, code, name, year, max_sessional AS maxSessional, max_put AS maxPut, added_by AS addedBy FROM subjects' + where + ' ORDER BY branch ASC, code ASC', params);
+    let list = rows.map((r) => ({
+      branch: r.branch,
+      code: r.code,
+      name: r.name,
+      year: r.year || 'ALL',
+      maxSessional: Number(r.maxSessional || 30),
+      maxPut: Number(r.maxPut || 70),
+      addedBy: r.addedBy || 'Faculty'
+    }));
+    if (year && year !== 'ALL') {
+      list = list.filter((s) => !s.year || s.year === 'ALL' || s.year === year);
+    }
+    return list;
+  }
+
+  async addSubject(payload) {
+    const branch = (payload.branch || 'CSE').trim();
+    const code = (payload.code || '').trim().toUpperCase();
+    const name = (payload.name || '').trim();
+    if (!code || !name) return { error: 'Subject Code and Subject Name are required.' };
+    const existing = await this.query('SELECT code FROM subjects WHERE branch = ? AND code = ?', [branch, code]);
+    if (existing.length > 0) {
+      return { conflict: true, error: `Subject "${code}" already exists in ${branch}.` };
+    }
+    const year = payload.year || 'ALL';
+    const maxSessional = Number(payload.maxSessional || 30);
+    const maxPut = Number(payload.maxPut || 70);
+    const addedBy = payload.addedBy || 'Faculty';
+    await this.query(
+      'INSERT INTO subjects (branch, code, name, year, max_sessional, max_put, added_by) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [branch, code, name, year, maxSessional, maxPut, addedBy]
+    );
+    return { subject: { branch, code, name, year, maxSessional, maxPut, addedBy } };
+  }
+
+  async deleteSubject(branch, code) {
+    await this.query('DELETE FROM subjects WHERE branch = ? AND code = ?', [branch.trim(), code.trim().toUpperCase()]);
   }
 
   async getNotices() {

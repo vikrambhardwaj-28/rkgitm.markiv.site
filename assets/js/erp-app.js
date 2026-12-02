@@ -273,7 +273,7 @@
   }
 
   async function renderStudentTab(stu) {
-    var subjects = window.ErpStore.getSubjects(stu.branch);
+    var subjects = window.ErpStore.getSubjects(stu.branch, stu.year, stu.subjects);
     var subData = stu.subjects || {};
     var totalAttended = 0;
     var totalClasses = 0;
@@ -304,26 +304,31 @@
 
     if (ui.tab === 'marks') {
       var mRows = subjects.map(function (s) {
+        var maxS = Number(s.maxSessional || 30);
+        var maxP = Number(s.maxPut || 70);
         var m = subData[s.code] || { sessional1: 0, sessional2: 0, put: 0, ta: 0 };
         var avgSess = Math.round(((Number(m.sessional1 || 0) + Number(m.sessional2 || 0)) / 2) * 10) / 10;
         var totalScore = Number(m.put || 0) + Math.round(avgSess);
-        return `<tr><td><strong>${s.code}</strong></td><td>${s.name}</td><td>${m.sessional1 || 0} / 30</td><td>${m.sessional2 || 0} / 30</td><td>${m.put || 0} / 70</td><td>${m.ta || 0} / 20</td><td><strong>${totalScore} / 100</strong></td></tr>`;
+        return `<tr><td><strong>${s.code}</strong></td><td>${s.name}</td><td>${m.sessional1 || 0} / ${maxS}</td><td>${m.sessional2 || 0} / ${maxS}</td><td>${m.put || 0} / ${maxP}</td><td>${m.ta || 0} / 20</td><td><strong>${totalScore} / ${maxS + maxP}</strong></td></tr>`;
       }).join('');
-      return `<div class="info-card"><h3>My Sessional &amp; PUT Marks &mdash; ${stu.rollNo}</h3><p style="color:var(--rk-muted);font-size:13.8px;margin-top:0;">Live marks updated by your department faculty for ${stu.branch} (${stu.year} - Section ${stu.section}).</p><div class="table-wrap"><table class="rk-table"><thead><tr><th>Code</th><th>Subject</th><th>Sessional 1 (30)</th><th>Sessional 2 (30)</th><th>PUT (70)</th><th>TA (20)</th><th>PUT + Avg Sess.</th></tr></thead><tbody>${mRows}</tbody></table></div></div>`;
+      return `<div class="info-card"><h3>My Sessional &amp; PUT Marks &mdash; ${stu.rollNo}</h3><p style="color:var(--rk-muted);font-size:13.8px;margin-top:0;">Live marks updated by your department faculty for ${stu.branch} (${stu.year} - Section ${stu.section}).</p><div class="table-wrap"><table class="rk-table"><thead><tr><th>Code</th><th>Subject</th><th>Sessional 1</th><th>Sessional 2</th><th>PUT</th><th>TA (20)</th><th>PUT + Avg Sess.</th></tr></thead><tbody>${mRows}</tbody></table></div></div>`;
     }
 
     if (ui.tab === 'timetable') {
+      var slot = function (idx) {
+        return (subjects[idx % subjects.length] || { code: 'Elective' }).code;
+      };
       return `
         <div class="info-card">
           <h3>My Class Timetable &mdash; B.Tech ${stu.branch} (${stu.year}, Section ${stu.section})</h3>
           <div class="table-wrap"><table class="rk-table">
             <thead><tr><th>Day</th><th>09:10 - 10:00</th><th>10:00 - 10:50</th><th>11:00 - 11:50</th><th>11:50 - 12:40</th><th>01:30 - 03:10 (Lab)</th></tr></thead>
             <tbody>
-              <tr><td><strong>Monday</strong></td><td>${subjects[0].code}</td><td>${subjects[2].code}</td><td>${subjects[1].code}</td><td>${subjects[4].code}</td><td>${subjects[0].code} Lab</td></tr>
-              <tr><td><strong>Tuesday</strong></td><td>${subjects[2].code}</td><td>${subjects[3].code}</td><td>${subjects[0].code}</td><td>PDP / Aptitude</td><td>${subjects[1].code} Lab</td></tr>
-              <tr><td><strong>Wednesday</strong></td><td>${subjects[1].code}</td><td>${subjects[4].code}</td><td>${subjects[2].code}</td><td>${subjects[0].code}</td><td>${subjects[2].code} Lab</td></tr>
-              <tr><td><strong>Thursday</strong></td><td>${subjects[3].code}</td><td>${subjects[1].code}</td><td>${subjects[4].code}</td><td>Mentoring</td><td>IEDC / Mini Project</td></tr>
-              <tr><td><strong>Friday</strong></td><td>${subjects[0].code}</td><td>${subjects[2].code}</td><td>${subjects[3].code}</td><td>Placement Training</td><td>Technical Seminar</td></tr>
+              <tr><td><strong>Monday</strong></td><td>${slot(0)}</td><td>${slot(2)}</td><td>${slot(1)}</td><td>${slot(4)}</td><td>${slot(0)} Lab</td></tr>
+              <tr><td><strong>Tuesday</strong></td><td>${slot(2)}</td><td>${slot(3)}</td><td>${slot(0)}</td><td>PDP / Aptitude</td><td>${slot(1)} Lab</td></tr>
+              <tr><td><strong>Wednesday</strong></td><td>${slot(1)}</td><td>${slot(4)}</td><td>${slot(2)}</td><td>${slot(0)}</td><td>${slot(2)} Lab</td></tr>
+              <tr><td><strong>Thursday</strong></td><td>${slot(3)}</td><td>${slot(1)}</td><td>${slot(4)}</td><td>Mentoring</td><td>IEDC / Mini Project</td></tr>
+              <tr><td><strong>Friday</strong></td><td>${slot(0)}</td><td>${slot(2)}</td><td>${slot(3)}</td><td>Placement Training</td><td>Technical Seminar</td></tr>
             </tbody>
           </table></div>
         </div>
@@ -396,8 +401,9 @@
   }
 
   function renderFilterBar(includeSubject) {
-    var branchForSub = ui.filterBranch === 'ALL' ? 'CSE' : ui.filterBranch;
-    var subjects = window.ErpStore.getSubjects(branchForSub);
+    var branchForSub = ui.filterBranch === 'ALL' ? 'ALL' : ui.filterBranch;
+    var yearForSub = ui.filterYear === 'ALL' ? 'ALL' : ui.filterYear;
+    var subjects = window.ErpStore.getSubjects(branchForSub, yearForSub);
     if (!subjects.some(function (s) { return s.code === ui.filterSubject; })) ui.filterSubject = subjects[0].code;
 
     return `
@@ -503,6 +509,7 @@
           <div class="erp-toolbar">
             <div><h3 style="margin:0;">Attendance Manager &mdash; Subject: ${ui.filterSubject}</h3><small style="color:var(--rk-muted);">Toggle today's Present/Absent OR edit cumulative Attended / Total classes per Roll No.</small></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-rk btn-rk-outline erp-btn-sm" data-jump="subjects"><i class="fa-solid fa-book-medical"></i> + Add Subject</button>
               <button type="button" id="markAllPresentBtn" class="btn-rk btn-rk-outline erp-btn-sm">Mark All Present</button>
               <button type="button" id="submitDailyAttBtn" class="btn-rk btn-rk-navy erp-btn-sm"><i class="fa-solid fa-check-double"></i> Submit Today's Lecture (+1)</button>
               <button type="button" id="saveManualAttBtn" class="btn-rk btn-rk-red erp-btn-sm"><i class="fa-solid fa-floppy-disk"></i> Save Edited Counts</button>
@@ -524,31 +531,106 @@
     }
 
     if (ui.tab === 'marks') {
+      var filterHtmlMarks = renderFilterBar(true);
+      var activeSubObj = window.ErpStore.getAllSubjects().find(function (s) { return s.code === ui.filterSubject; }) || { maxSessional: 30, maxPut: 70 };
+      var maxSess = Number(activeSubObj.maxSessional || 30);
+      var maxPut = Number(activeSubObj.maxPut || 70);
       return `
-        ${renderFilterBar(true)}
+        ${filterHtmlMarks}
         <div class="info-card" style="margin-bottom:18px;border-left:4px solid var(--rk-navy);">
           <h4 style="margin:0 0 10px;color:var(--rk-navy);">Quick Add / Update Marks by Roll No. (${ui.filterSubject})</h4>
           <form id="quickMarksByRollForm" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;">
             <div class="form-group" style="flex:1.2;min-width:175px;"><label>AKTU Roll No. *</label><input type="text" name="rollNo" placeholder="Enter Roll No. (existing or new)" required /></div>
-            <div class="form-group" style="width:105px;"><label>Sess 1 (30)</label><input type="number" min="0" max="30" name="sessional1" value="0" /></div>
-            <div class="form-group" style="width:105px;"><label>Sess 2 (30)</label><input type="number" min="0" max="30" name="sessional2" value="0" /></div>
-            <div class="form-group" style="width:105px;"><label>PUT (70)</label><input type="number" min="0" max="70" name="put" value="0" /></div>
+            <div class="form-group" style="width:105px;"><label>Sess 1 (${maxSess})</label><input type="number" min="0" max="${maxSess}" name="sessional1" value="0" /></div>
+            <div class="form-group" style="width:105px;"><label>Sess 2 (${maxSess})</label><input type="number" min="0" max="${maxSess}" name="sessional2" value="0" /></div>
+            <div class="form-group" style="width:105px;"><label>PUT (${maxPut})</label><input type="number" min="0" max="${maxPut}" name="put" value="0" /></div>
             <div class="form-group" style="width:95px;"><label>TA (20)</label><input type="number" min="0" max="20" name="ta" value="0" /></div>
             <button type="submit" class="btn-rk btn-rk-red erp-btn-sm" style="height:40px;"><i class="fa-solid fa-floppy-disk"></i> Save Marks by Roll No.</button>
           </form>
         </div>
         <div class="info-card">
           <div class="erp-toolbar">
-            <div><h3 style="margin:0;">Sessional &amp; PUT Marks Manager &mdash; Subject: ${ui.filterSubject}</h3><small style="color:var(--rk-muted);">Enter or update Roll-No.-wise Sessional 1 (Max 30), Sessional 2 (Max 30), PUT (Max 70), and TA (Max 20).</small></div>
-            <button type="button" id="saveAllMarksBtn" class="btn-rk btn-rk-red erp-btn-sm"><i class="fa-solid fa-floppy-disk"></i> Save All Marks</button>
+            <div><h3 style="margin:0;">Sessional &amp; PUT Marks Manager &mdash; Subject: ${ui.filterSubject}</h3><small style="color:var(--rk-muted);">Enter or update Roll-No.-wise Sessional 1 (Max ${maxSess}), Sessional 2 (Max ${maxSess}), PUT (Max ${maxPut}), and TA (Max 20).</small></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-rk btn-rk-outline erp-btn-sm" data-jump="subjects"><i class="fa-solid fa-book-medical"></i> + Add Subject</button>
+              <button type="button" id="saveAllMarksBtn" class="btn-rk btn-rk-red erp-btn-sm"><i class="fa-solid fa-floppy-disk"></i> Save All Marks</button>
+            </div>
           </div>
           <div class="table-wrap"><table class="rk-table">
-            <thead><tr><th>Roll No.</th><th>Student Name</th><th>Year / Sec</th><th>Sessional 1 (30)</th><th>Sessional 2 (30)</th><th>PUT Marks (70)</th><th>TA (20)</th></tr></thead>
+            <thead><tr><th>Roll No.</th><th>Student Name</th><th>Year / Sec</th><th>Sessional 1 (${maxSess})</th><th>Sessional 2 (${maxSess})</th><th>PUT Marks (${maxPut})</th><th>TA (20)</th></tr></thead>
             <tbody>
               ${students.length ? students.map(function (s) {
                 var m = (s.subjects && s.subjects[ui.filterSubject]) || { sessional1: 0, sessional2: 0, put: 0, ta: 0 };
-                return `<tr><td><strong>${s.rollNo}</strong></td><td>${s.name}</td><td>${s.year} (${s.branch}-${s.section})</td><td><input type="number" min="0" max="30" class="erp-cell-input" data-mk-s1="${s.rollNo}" value="${m.sessional1 || 0}" /></td><td><input type="number" min="0" max="30" class="erp-cell-input" data-mk-s2="${s.rollNo}" value="${m.sessional2 || 0}" /></td><td><input type="number" min="0" max="70" class="erp-cell-input" data-mk-put="${s.rollNo}" value="${m.put || 0}" /></td><td><input type="number" min="0" max="20" class="erp-cell-input" data-mk-ta="${s.rollNo}" value="${m.ta || 0}" /></td></tr>`;
+                return `<tr><td><strong>${s.rollNo}</strong></td><td>${s.name}</td><td>${s.year} (${s.branch}-${s.section})</td><td><input type="number" min="0" max="${maxSess}" class="erp-cell-input" data-mk-s1="${s.rollNo}" value="${m.sessional1 || 0}" /></td><td><input type="number" min="0" max="${maxSess}" class="erp-cell-input" data-mk-s2="${s.rollNo}" value="${m.sessional2 || 0}" /></td><td><input type="number" min="0" max="${maxPut}" class="erp-cell-input" data-mk-put="${s.rollNo}" value="${m.put || 0}" /></td><td><input type="number" min="0" max="20" class="erp-cell-input" data-mk-ta="${s.rollNo}" value="${m.ta || 0}" /></td></tr>`;
               }).join('') : '<tr><td colspan="7" style="text-align:center;">No students in this filter yet. Use "Quick Add / Update Marks by Roll No." above to enter directly!</td></tr>'}
+            </tbody>
+          </table></div>
+        </div>
+      `;
+    }
+
+    if (ui.tab === 'subjects') {
+      await window.ErpStore.fetchSubjects();
+      var allSubs = window.ErpStore.getAllSubjects();
+      var visibleSubs = allSubs.filter(function (s) {
+        var bOk = ui.filterBranch === 'ALL' || s.branch === ui.filterBranch;
+        var yOk = ui.filterYear === 'ALL' || s.year === 'ALL' || s.year === ui.filterYear;
+        return bOk && yOk;
+      });
+      var defaultBranch = ui.filterBranch !== 'ALL' ? ui.filterBranch : (['CSE', 'CSE-AIML', 'IT', 'ECE'].indexOf(fac.department) >= 0 ? fac.department : 'CSE');
+      var defaultYear = ui.filterYear !== 'ALL' ? ui.filterYear : 'ALL';
+      return `
+        ${renderFilterBar(false)}
+        <div class="form-card" style="margin-bottom:20px;border-top-color:var(--rk-navy);">
+          <h3 style="margin:0 0 6px;">Add New Subject for Attendance &amp; Marks</h3>
+          <p style="margin:0 0 14px;color:var(--rk-muted);font-size:13.5px;">Subjects added here immediately appear in Faculty Attendance, Faculty Sessional/PUT Marks, and eligible Student Portals.</p>
+          <form id="addSubjectForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Branch *</label>
+                <select name="branch" required>
+                  ${['CSE', 'CSE-AIML', 'IT', 'ECE'].map(function (b) { return '<option value="' + b + '" ' + (defaultBranch === b ? 'selected' : '') + '>' + b + '</option>'; }).join('')}
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Applicable Year *</label>
+                <select name="year">
+                  <option value="ALL" ${defaultYear === 'ALL' ? 'selected' : ''}>All Years (Common)</option>
+                  ${['1st Year', '2nd Year', '3rd Year', '4th Year'].map(function (y) { return '<option value="' + y + '" ' + (defaultYear === y ? 'selected' : '') + '>' + y + '</option>'; }).join('')}
+                </select>
+              </div>
+              <div class="form-group"><label>Subject Code *</label><input type="text" name="code" placeholder="e.g. BCS-601" required /></div>
+              <div class="form-group"><label>Subject Name *</label><input type="text" name="name" placeholder="e.g. Compiler Design" required /></div>
+              <div class="form-group"><label>Max Sessional Marks</label><input type="number" min="1" max="100" name="maxSessional" value="30" required /></div>
+              <div class="form-group"><label>Max PUT Marks</label><input type="number" min="1" max="200" name="maxPut" value="70" required /></div>
+              <div class="form-group full"><button type="submit" class="btn-rk btn-rk-red" style="justify-content:center;"><i class="fa-solid fa-book-medical"></i> ADD SUBJECT TO ERP</button></div>
+            </div>
+          </form>
+        </div>
+        <div class="info-card">
+          <div class="erp-toolbar">
+            <div><h3 style="margin:0;">Configured Subjects (${visibleSubs.length})</h3><small style="color:var(--rk-muted);">Click Attendance or Marks on any subject to jump straight into entering student records.</small></div>
+          </div>
+          <div class="table-wrap"><table class="rk-table">
+            <thead><tr><th>Code</th><th>Subject Name</th><th>Branch</th><th>Year</th><th>Max (Sess / PUT)</th><th>Added By</th><th>Actions</th></tr></thead>
+            <tbody>
+              ${visibleSubs.length ? visibleSubs.map(function (s) {
+                return `<tr>
+                  <td><strong>${s.code}</strong></td>
+                  <td>${s.name}</td>
+                  <td>${s.branch}</td>
+                  <td>${s.year === 'ALL' ? 'All Years' : s.year}</td>
+                  <td>${s.maxSessional || 30} / ${s.maxPut || 70}</td>
+                  <td><small style="color:var(--rk-muted);">${s.addedBy || 'Faculty'}</small></td>
+                  <td>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      <button type="button" class="btn-rk btn-rk-navy erp-btn-sm" data-sub-att-branch="${s.branch}" data-sub-att-code="${s.code}">Attendance &rarr;</button>
+                      <button type="button" class="btn-rk btn-rk-outline erp-btn-sm" data-sub-mk-branch="${s.branch}" data-sub-mk-code="${s.code}">Marks &rarr;</button>
+                      <button type="button" class="btn-rk btn-rk-red erp-btn-sm" data-del-sub-branch="${s.branch}" data-del-sub-code="${s.code}" title="Remove subject"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                  </td>
+                </tr>`;
+              }).join('') : '<tr><td colspan="7" style="text-align:center;">No subjects match this filter. Use the form above to add a subject.</td></tr>'}
             </tbody>
           </table></div>
         </div>
@@ -610,6 +692,7 @@
           <p style="font-size:14px;color:var(--rk-muted);">Manage student data Roll-No., Section, and Year-wise:</p>
           <div style="display:grid;gap:10px;">
             <button type="button" class="btn-rk btn-rk-navy" data-jump="students"><i class="fa-solid fa-users-gear"></i> Fill Up / Update Student Details</button>
+            <button type="button" class="btn-rk btn-rk-outline" data-jump="subjects"><i class="fa-solid fa-book-medical"></i> Add / Manage Subjects</button>
             <button type="button" class="btn-rk btn-rk-red" data-jump="attendance"><i class="fa-solid fa-calendar-check"></i> Mark / Edit Student Attendance</button>
             <button type="button" class="btn-rk btn-rk-outline" data-jump="marks"><i class="fa-solid fa-pen-ruler"></i> Update Sessional &amp; PUT Marks</button>
           </div>
@@ -889,6 +972,61 @@
       });
     }
 
+    var addSubjectForm = document.getElementById('addSubjectForm');
+    if (addSubjectForm) {
+      addSubjectForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var fd = new FormData(addSubjectForm);
+        var res = await window.ErpStore.addSubject({
+          branch: fd.get('branch'),
+          year: fd.get('year'),
+          code: fd.get('code'),
+          name: fd.get('name'),
+          maxSessional: fd.get('maxSessional'),
+          maxPut: fd.get('maxPut')
+        });
+        if (!res.ok) {
+          setFeedback('error', res.error || 'Could not add subject.');
+        } else {
+          ui.filterBranch = res.subject.branch;
+          ui.filterSubject = res.subject.code;
+          setFeedback('success', 'Subject ' + res.subject.code + ' (' + res.subject.name + ') added to ' + res.subject.branch + '!');
+        }
+        renderDashboard();
+      });
+    }
+
+    root.querySelectorAll('[data-sub-att-code]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        ui.filterBranch = btn.getAttribute('data-sub-att-branch') || 'ALL';
+        ui.filterSubject = btn.getAttribute('data-sub-att-code');
+        ui.tab = 'attendance';
+        ui.feedbackMsg = null;
+        renderDashboard();
+      });
+    });
+
+    root.querySelectorAll('[data-sub-mk-code]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        ui.filterBranch = btn.getAttribute('data-sub-mk-branch') || 'ALL';
+        ui.filterSubject = btn.getAttribute('data-sub-mk-code');
+        ui.tab = 'marks';
+        ui.feedbackMsg = null;
+        renderDashboard();
+      });
+    });
+
+    root.querySelectorAll('[data-del-sub-code]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        var branch = btn.getAttribute('data-del-sub-branch');
+        var code = btn.getAttribute('data-del-sub-code');
+        var res = await window.ErpStore.deleteSubject(branch, code);
+        if (!res.ok) setFeedback('error', res.error || 'Could not remove subject.');
+        else setFeedback('success', 'Removed subject ' + code + ' from ' + branch + '.');
+        renderDashboard();
+      });
+    });
+
     var exportBtn = document.getElementById('exportDbBtn');
     if (exportBtn) {
       exportBtn.addEventListener('click', async function () {
@@ -949,6 +1087,7 @@
       navItems = [
         { id: 'overview', icon: 'fa-gauge-high', label: 'Faculty Dashboard' },
         { id: 'students', icon: 'fa-users-gear', label: 'Student Details (Add/Edit)' },
+        { id: 'subjects', icon: 'fa-book-open', label: 'Manage Subjects (Add)' },
         { id: 'attendance', icon: 'fa-calendar-check', label: 'Attendance (Roll/Sec/Yr)' },
         { id: 'marks', icon: 'fa-pen-ruler', label: 'Sessional & PUT Marks' },
         { id: 'notices', icon: 'fa-bullhorn', label: 'Publish Notices' },
@@ -964,6 +1103,7 @@
       navItems = [
         { id: 'overview', icon: 'fa-shield-halved', label: 'Admin & Accounts' },
         { id: 'students', icon: 'fa-users-gear', label: 'Manage Students' },
+        { id: 'subjects', icon: 'fa-book-open', label: 'Manage Subjects (Add)' },
         { id: 'attendance', icon: 'fa-calendar-check', label: 'Attendance Records' },
         { id: 'marks', icon: 'fa-pen-ruler', label: 'Sessional & PUT Marks' },
         { id: 'notices', icon: 'fa-bullhorn', label: 'Campus Notices' },

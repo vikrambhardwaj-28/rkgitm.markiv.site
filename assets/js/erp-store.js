@@ -43,6 +43,25 @@
   var apiAvailable = null; // null = unchecked, true/false
   var dbDialect = 'localStorage';
   var dbErrorMsg = '';
+  var subjectsCache = [];
+
+  function getDefaultSubjectsArray() {
+    var list = [];
+    Object.keys(SUBJECTS_BY_BRANCH).forEach(function (branch) {
+      SUBJECTS_BY_BRANCH[branch].forEach(function (s) {
+        list.push({
+          branch: branch,
+          code: s.code,
+          name: s.name,
+          year: 'ALL',
+          maxSessional: s.maxSessional || 30,
+          maxPut: s.maxPut || 70,
+          addedBy: 'AKTU Curriculum'
+        });
+      });
+    });
+    return list;
+  }
 
   function getToken() {
     return sessionStorage.getItem(TOKEN_KEY) || '';
@@ -98,7 +117,8 @@
       ],
       students: [],
       notices: [],
-      enquiries: []
+      enquiries: [],
+      subjects: getDefaultSubjectsArray()
     };
   }
 
@@ -123,12 +143,112 @@
   window.ErpStore = {
     SUBJECTS_BY_BRANCH: SUBJECTS_BY_BRANCH,
 
-    getSubjects: function (branch) {
-      return SUBJECTS_BY_BRANCH[branch] || SUBJECTS_BY_BRANCH.CSE;
+    getSubjects: function (branch, year, extraSubjectsMap) {
+      var b = branch || 'CSE';
+      var pool = subjectsCache.length ? subjectsCache : getDefaultSubjectsArray();
+      var matched = [];
+      var seen = {};
+      pool.forEach(function (s) {
+        var branchOk = (b === 'ALL') || (s.branch === b);
+        var yearOk = !year || year === 'ALL' || !s.year || s.year === 'ALL' || s.year === year;
+        if (branchOk && yearOk && !seen[s.code]) {
+          seen[s.code] = true;
+          matched.push(s);
+        }
+      });
+      if (extraSubjectsMap && typeof extraSubjectsMap === 'object') {
+        Object.keys(extraSubjectsMap).forEach(function (code) {
+          if (!seen[code]) {
+            var fromPool = pool.find(function (p) { return p.code === code; });
+            seen[code] = true;
+            matched.push(fromPool || {
+              branch: b,
+              code: code,
+              name: code + ' (Added Subject)',
+              year: 'ALL',
+              maxSessional: 30,
+              maxPut: 70,
+              addedBy: 'Faculty'
+            });
+          }
+        });
+      }
+      if (!matched.length) {
+        return SUBJECTS_BY_BRANCH[b] || SUBJECTS_BY_BRANCH.CSE;
+      }
+      return matched;
+    },
+
+    getAllSubjects: function () {
+      var pool = subjectsCache.length ? subjectsCache : getDefaultSubjectsArray();
+      return pool.slice();
+    },
+
+    fetchSubjects: async function () {
+      if (await checkBackend()) {
+        var res = await apiFetch('/api/subjects');
+        if (res.ok && Array.isArray(res.subjects)) {
+          subjectsCache = res.subjects;
+          return res.subjects;
+        }
+      }
+      var db = loadLocalDB();
+      if (!Array.isArray(db.subjects) || !db.subjects.length) {
+        db.subjects = getDefaultSubjectsArray();
+        saveLocalDB(db);
+      }
+      subjectsCache = db.subjects;
+      return db.subjects;
+    },
+
+    addSubject: async function (payload) {
+      if (await checkBackend()) {
+        var res = await apiFetch('/api/subjects', { method: 'POST', body: JSON.stringify(payload) });
+        if (res.ok) await this.fetchSubjects();
+        return res;
+      }
+      var branch = String(payload.branch || '').trim();
+      var code = String(payload.code || '').trim().toUpperCase();
+      var name = String(payload.name || '').trim();
+      var year = String(payload.year || 'ALL').trim() || 'ALL';
+      var maxSessional = Number(payload.maxSessional);
+      var maxPut = Number(payload.maxPut);
+      if (!branch || !code || !name) return { ok: false, error: 'Branch, subject code, and subject name are required.' };
+      var db = loadLocalDB();
+      if (!Array.isArray(db.subjects)) db.subjects = getDefaultSubjectsArray();
+      var dup = db.subjects.find(function (s) { return s.branch === branch && s.code === code; });
+      if (dup) return { ok: false, error: 'Subject ' + code + ' already exists for ' + branch + '.' };
+      var sub = {
+        branch: branch,
+        code: code,
+        name: name,
+        year: year,
+        maxSessional: Number.isFinite(maxSessional) && maxSessional > 0 ? maxSessional : 30,
+        maxPut: Number.isFinite(maxPut) && maxPut > 0 ? maxPut : 70,
+        addedBy: payload.addedBy || 'Faculty'
+      };
+      db.subjects.push(sub);
+      saveLocalDB(db);
+      subjectsCache = db.subjects;
+      return { ok: true, subject: sub };
+    },
+
+    deleteSubject: async function (branch, code) {
+      if (await checkBackend()) {
+        var res = await apiFetch('/api/subjects/' + encodeURIComponent(branch) + '/' + encodeURIComponent(code), { method: 'DELETE' });
+        if (res.ok) await this.fetchSubjects();
+        return res;
+      }
+      var db = loadLocalDB();
+      db.subjects = (db.subjects || []).filter(function (s) { return !(s.branch === branch && s.code === code); });
+      saveLocalDB(db);
+      subjectsCache = db.subjects;
+      return { ok: true };
     },
 
     init: async function () {
       await checkBackend();
+      await this.fetchSubjects();
       return { apiConnected: apiAvailable, dialect: dbDialect };
     },
 

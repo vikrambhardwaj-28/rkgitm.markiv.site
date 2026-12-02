@@ -60,8 +60,27 @@ async function getSeedDataset() {
   };
 }
 
+function getDefaultSubjectsList() {
+  const list = [];
+  Object.keys(SUBJECTS_BY_BRANCH).forEach((branch) => {
+    SUBJECTS_BY_BRANCH[branch].forEach((s) => {
+      list.push({
+        code: s.code,
+        name: s.name,
+        branch,
+        year: 'ALL',
+        maxSessional: s.maxSessional || 30,
+        maxPut: s.maxPut || 70,
+        addedBy: 'AKTU Curriculum'
+      });
+    });
+  });
+  return list;
+}
+
 module.exports = {
   SUBJECTS_BY_BRANCH,
+  getDefaultSubjectsList,
   createEmptySubjects,
   getSeedDataset
 };
