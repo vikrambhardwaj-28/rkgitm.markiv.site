@@ -3,6 +3,16 @@
   if (!root || !window.ErpStore) return;
 
   var SESSION_KEY = 'rk_erp_session_v1';
+  var SECTIONS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+  function renderSectionOptions(selected, includeAll) {
+    var html = includeAll
+      ? '<option value="ALL"' + (selected === 'ALL' ? ' selected' : '') + '>All Sections</option>'
+      : '';
+    return html + SECTIONS.map(function (sec) {
+      return '<option value="' + sec + '"' + (selected === sec ? ' selected' : '') + '>Section ' + sec + '</option>';
+    }).join('');
+  }
 
   function loadSession() {
     try {
@@ -118,7 +128,7 @@
             <div class="form-group"><label>Full Name *</label><input type="text" name="name" placeholder="Student Full Name" required /></div>
             <div class="form-group"><label>Branch *</label><select name="branch" required><option value="CSE">B.Tech CSE</option><option value="CSE-AIML">B.Tech CSE (AIML)</option><option value="IT">B.Tech IT</option><option value="ECE">B.Tech ECE</option></select></div>
             <div class="form-group"><label>Year *</label><select name="year" required><option value="1st Year">1st Year</option><option value="2nd Year">2nd Year</option><option value="3rd Year">3rd Year</option><option value="4th Year">4th Year</option></select></div>
-            <div class="form-group"><label>Section *</label><select name="section" required><option value="A">Section A</option><option value="B">Section B</option><option value="C">Section C</option></select></div>
+            <div class="form-group"><label>Section *</label><select name="section" required>${renderSectionOptions('A', false)}</select></div>
             <div class="form-group"><label>Father's Name</label><input type="text" name="fatherName" placeholder="Father's Name" /></div>
             <div class="form-group"><label>Email</label><input type="email" name="email" placeholder="student@rkgitm.ac.in" /></div>
             <div class="form-group"><label>Mobile Number</label><input type="tel" name="phone" placeholder="10-digit mobile" /></div>
@@ -405,7 +415,7 @@
       <div class="erp-filter-bar">
         <div class="form-group"><label>Year</label><select id="fltYear"><option value="ALL" ${ui.filterYear === 'ALL' ? 'selected' : ''}>All Years</option><option value="1st Year" ${ui.filterYear === '1st Year' ? 'selected' : ''}>1st Year</option><option value="2nd Year" ${ui.filterYear === '2nd Year' ? 'selected' : ''}>2nd Year</option><option value="3rd Year" ${ui.filterYear === '3rd Year' ? 'selected' : ''}>3rd Year</option><option value="4th Year" ${ui.filterYear === '4th Year' ? 'selected' : ''}>4th Year</option></select></div>
         <div class="form-group"><label>Branch</label><select id="fltBranch"><option value="ALL" ${ui.filterBranch === 'ALL' ? 'selected' : ''}>All Branches</option><option value="CSE" ${ui.filterBranch === 'CSE' ? 'selected' : ''}>B.Tech CSE</option><option value="CSE-AIML" ${ui.filterBranch === 'CSE-AIML' ? 'selected' : ''}>CSE (AIML)</option><option value="IT" ${ui.filterBranch === 'IT' ? 'selected' : ''}>IT</option><option value="ECE" ${ui.filterBranch === 'ECE' ? 'selected' : ''}>ECE</option></select></div>
-        <div class="form-group"><label>Section</label><select id="fltSection"><option value="ALL" ${ui.filterSection === 'ALL' ? 'selected' : ''}>All Sections</option><option value="A" ${ui.filterSection === 'A' ? 'selected' : ''}>Section A</option><option value="B" ${ui.filterSection === 'B' ? 'selected' : ''}>Section B</option><option value="C" ${ui.filterSection === 'C' ? 'selected' : ''}>Section C</option></select></div>
+        <div class="form-group"><label>Section</label><select id="fltSection">${renderSectionOptions(ui.filterSection, true)}</select></div>
         ${includeSubject ? `<div class="form-group"><label>Subject</label><select id="fltSubject">${subjects.map(function (s) { return '<option value="' + s.code + '" ' + (ui.filterSubject === s.code ? 'selected' : '') + '>' + s.code + ' - ' + s.name + '</option>'; }).join('')}</select></div>` : `<div class="form-group"><label>Database</label><input type="text" value="${ui.dbLabel}" disabled /></div>`}
         <div class="form-group"><label>Search Roll No. / Name</label><input type="search" id="fltQuery" value="${ui.filterQuery}" placeholder="Roll No. or Name..." /></div>
       </div>
@@ -447,7 +457,7 @@
               <div class="form-group"><label>Father's Name</label><input type="text" name="fatherName" value="${editRecord.fatherName || ''}" /></div>
               <div class="form-group"><label>Branch *</label><select name="branch">${['CSE', 'CSE-AIML', 'IT', 'ECE'].map(function (b) { return '<option value="' + b + '" ' + (editRecord.branch === b ? 'selected' : '') + '>' + b + '</option>'; }).join('')}</select></div>
               <div class="form-group"><label>Year *</label><select name="year">${['1st Year', '2nd Year', '3rd Year', '4th Year'].map(function (y) { return '<option value="' + y + '" ' + (editRecord.year === y ? 'selected' : '') + '>' + y + '</option>'; }).join('')}</select></div>
-              <div class="form-group"><label>Section *</label><select name="section">${['A', 'B', 'C'].map(function (sec) { return '<option value="' + sec + '" ' + (editRecord.section === sec ? 'selected' : '') + '>Section ' + sec + '</option>'; }).join('')}</select></div>
+              <div class="form-group"><label>Section *</label><select name="section">${renderSectionOptions(editRecord.section, false)}</select></div>
               <div class="form-group"><label>Phone</label><input type="text" name="phone" value="${editRecord.phone || ''}" /></div>
               <div class="form-group"><label>Email</label><input type="email" name="email" value="${editRecord.email || ''}" /></div>
               <div class="form-group"><label>Fee Paid (Rs.)</label><input type="number" name="feePaid" value="${editRecord.feePaid || 0}" /></div>
