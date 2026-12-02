@@ -42,13 +42,22 @@
             <i class="fa-solid fa-bars"></i>
           </button>
 
+          <div class="mobile-nav-backdrop" id="mobileNavBackdrop"></div>
           <nav class="main-nav" id="mainNav" aria-label="Primary Navigation">
+            <div class="mobile-drawer-head">
+              <a href="/" class="brand-logo" aria-label="RKGITM Home">
+                <img src="assets/images/home/logo.png" alt="RKGITM Logo" />
+              </a>
+              <button type="button" class="mobile-drawer-close" id="mobileDrawerClose" aria-label="Close navigation">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
             <ul class="nav-menu">
               <li class="nav-item">
                 <a href="/" class="nav-link${activeCls(['index'])}">Home</a>
               </li>
               <li class="nav-item">
-                <a href="/about-rkgitm" class="nav-link${activeCls(['about-rkgitm'])}">About US <i class="fa-solid fa-chevron-down" style="font-size:10px"></i></a>
+                <a href="/about-rkgitm" class="nav-link${activeCls(['about-rkgitm'])}">About US <i class="fa-solid fa-chevron-right nav-chevron"></i></a>
                 <ul class="nav-dropdown">
                   <li><a href="/about-rkgitm">About RKGITM</a></li>
                   <li><a href="/about-rkgitm#vision">Vision &amp; Mission</a></li>
@@ -58,7 +67,7 @@
                 </ul>
               </li>
               <li class="nav-item">
-                <a href="/courses" class="nav-link${activeCls(['courses', 'b-tech'])}">Courses <i class="fa-solid fa-chevron-down" style="font-size:10px"></i></a>
+                <a href="/courses" class="nav-link${activeCls(['courses', 'b-tech'])}">Courses <i class="fa-solid fa-chevron-right nav-chevron"></i></a>
                 <ul class="nav-dropdown">
                   <li><a href="/b-tech">B.Tech Programs</a></li>
                   <li><a href="/courses">All Courses &amp; Seat Matrix</a></li>
@@ -69,7 +78,7 @@
                 </ul>
               </li>
               <li class="nav-item">
-                <a href="/faculty" class="nav-link${activeCls(['faculty'])}">Faculty <i class="fa-solid fa-chevron-down" style="font-size:10px"></i></a>
+                <a href="/faculty" class="nav-link${activeCls(['faculty'])}">Faculty <i class="fa-solid fa-chevron-right nav-chevron"></i></a>
                 <ul class="nav-dropdown">
                   <li><a href="/faculty">All Faculty Directory (44)</a></li>
                   <li><a href="/faculty?dept=APPLIED%20SCIENCE%20AND%20HUMANITIES">Applied Science &amp; Humanities</a></li>
@@ -81,7 +90,7 @@
                 </ul>
               </li>
               <li class="nav-item">
-                <a href="/fee-structure" class="nav-link${activeCls(['fee-structure'])}">Admissions &amp; Fees <i class="fa-solid fa-chevron-down" style="font-size:10px"></i></a>
+                <a href="/fee-structure" class="nav-link${activeCls(['fee-structure'])}">Admissions &amp; Fees <i class="fa-solid fa-chevron-right nav-chevron"></i></a>
                 <ul class="nav-dropdown">
                   <li><a href="/fee-structure">Fee Structure (2026-27)</a></li>
                   <li><a href="/fee-structure#hostel-fee">Hostel Fee Structure</a></li>
@@ -101,6 +110,14 @@
             <a href="/erp" class="nav-erp-cta${activeCls(['erp'])}">
               <i class="fa-solid fa-laptop-code"></i> RKGITM ERP <span class="erp-badge">NEW</span>
             </a>
+
+            <div class="mobile-drawer-actions">
+              <a href="/contact#enquiry" class="btn-rk btn-rk-red mobile-drawer-apply"><i class="fa-regular fa-circle-right"></i> APPLY ONLINE 2026-27</a>
+              <div class="mobile-drawer-contact">
+                <div><i class="fa-solid fa-phone"></i> +91-9310089953 &bull; (0120) 2784779</div>
+                <div><i class="fa-solid fa-envelope"></i> info@rkgitm.ac.in</div>
+              </div>
+            </div>
           </nav>
         </div>
       </header>
@@ -183,22 +200,52 @@
   function initNav() {
     var btn = document.getElementById('mobileToggle');
     var nav = document.getElementById('mainNav');
+    var backdrop = document.getElementById('mobileNavBackdrop');
+    var closeBtn = document.getElementById('mobileDrawerClose');
+
+    function setDrawer(open) {
+      if (!nav || !btn) return;
+      nav.classList.toggle('open', open);
+      if (backdrop) backdrop.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      document.body.style.overflow = open ? 'hidden' : '';
+      var icon = btn.querySelector('i');
+      if (icon) {
+        icon.className = open ? 'fa-solid fa-xmark' : 'fa-solid fa-bars';
+      }
+    }
+
     if (btn && nav) {
       btn.addEventListener('click', function () {
-        var open = nav.classList.toggle('open');
-        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        setDrawer(!nav.classList.contains('open'));
       });
     }
+    if (closeBtn) closeBtn.addEventListener('click', function () { setDrawer(false); });
+    if (backdrop) backdrop.addEventListener('click', function () { setDrawer(false); });
+
     var parents = document.querySelectorAll('.nav-item');
     parents.forEach(function (item) {
       var dd = item.querySelector('.nav-dropdown');
       var link = item.querySelector('.nav-link');
       if (dd && link) {
         link.addEventListener('click', function (e) {
-          if (window.innerWidth <= 860 && !item.classList.contains('open')) {
+          if (window.innerWidth <= 860) {
             e.preventDefault();
-            item.classList.add('open');
+            var wasOpen = item.classList.contains('open');
+            parents.forEach(function (p) { if (p !== item) p.classList.remove('open'); });
+            item.classList.toggle('open', !wasOpen);
           }
+        });
+      } else if (link) {
+        link.addEventListener('click', function () {
+          if (window.innerWidth <= 860) setDrawer(false);
+        });
+      }
+      if (dd) {
+        dd.querySelectorAll('a').forEach(function (subLink) {
+          subLink.addEventListener('click', function () {
+            if (window.innerWidth <= 860) setDrawer(false);
+          });
         });
       }
     });

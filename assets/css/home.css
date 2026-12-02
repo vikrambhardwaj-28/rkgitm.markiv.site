@@ -613,23 +613,125 @@
 
 @media (max-width: 860px) {
   .hero-slides {
-    height: 320px;
+    height: auto;
+    aspect-ratio: 2560 / 1029;
+  }
+  .hero-arrow {
+    width: 28px;
+    height: 36px;
+    border-radius: 3px;
+    font-size: 13px;
+    background: rgba(0, 0, 0, 0.45);
+    border: none;
+  }
+  .hero-arrow.prev { left: 0; }
+  .hero-arrow.next { right: 0; }
+  .hero-dots {
+    bottom: 6px;
+    gap: 5px;
+  }
+  .hero-dot {
+    width: 7px;
+    height: 7px;
+  }
+  .hero-overlay-cta {
+    display: none;
+  }
+  .about-content {
+    order: -1;
   }
 }
 
-@media (max-width: 560px) {
-  .action-cards-grid,
+@media (max-width: 640px) {
+  .ticker-inner {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px 0 8px;
+  }
+  .ticker-label {
+    align-self: flex-start;
+    margin-left: 15px;
+    border-radius: 4px;
+    padding: 8px 14px;
+    font-size: 12.5px;
+    text-transform: uppercase;
+  }
+  .ticker-track-wrap {
+    padding: 10px 15px 4px;
+  }
+  .welcome-band {
+    padding: 36px 0 116px;
+  }
+  .welcome-band h2 {
+    font-size: 25px;
+    text-transform: uppercase;
+  }
+  .welcome-band p {
+    font-size: 15px;
+    padding: 0 8px;
+  }
+  .action-cards-wrap {
+    margin-top: -92px;
+  }
+  .action-cards-grid {
+    grid-template-columns: 1fr;
+    max-width: 276px;
+    margin: 0 auto;
+    gap: 18px;
+  }
+  .action-card {
+    border-radius: 22px 0 22px 0;
+    min-height: 146px;
+    padding: 20px 18px;
+    box-shadow: 0 6px 20px rgba(3, 16, 88, 0.14);
+  }
+  .erp-banner {
+    padding: 24px 18px;
+    border-radius: 12px;
+  }
+  .about-content h2 {
+    font-size: 24px;
+  }
+  .about-content > p {
+    text-align: justify;
+    line-height: 1.78;
+    font-size: 15px;
+  }
+  .about-pills {
+    grid-template-columns: 1fr;
+  }
+  .about-collage {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .about-collage img,
+  .about-collage img.tall {
+    height: auto;
+    max-height: 320px;
+    grid-row: auto;
+  }
   .programs-grid,
   .features-grid,
   .faculty-preview-grid,
   .life-grid {
     grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .program-card {
+    border-radius: 22px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+    padding: 24px 18px;
+  }
+  .program-card img.emblem {
+    width: 154px;
+    height: 154px;
   }
   .recruiters-grid {
     grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
   }
-  .about-collage img.tall {
-    height: 220px;
-    grid-row: auto;
+  .recruiter-tile {
+    height: 64px;
+    padding: 8px;
   }
 }
