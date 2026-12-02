@@ -1,3 +1,4 @@
+const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
@@ -10,10 +11,64 @@ const app = express();
 const db = createDatabaseRepository();
 const PORT = Number(process.env.PORT || 3000);
 const TOKEN_SECRET = process.env.TOKEN_SECRET || 'rkgitm-college-code-333-secret';
+const WEB_ROOT = path.join(__dirname, '..');
+const DEFAULT_CANONICAL_ORIGIN = 'https://rkgitm.markiv.site';
 
+app.set('trust proxy', true);
 app.use(cors());
 app.use(express.json());
-app.use(express.static(path.join(__dirname, '..')));
+
+function getPublicOrigin(req) {
+  if (process.env.SITE_URL) {
+    return String(process.env.SITE_URL).replace(/\/+$/, '');
+  }
+  const forwardedProto = req.headers['x-forwarded-proto'];
+  const proto = forwardedProto ? String(forwardedProto).split(',')[0].trim() : (req.protocol || 'http');
+  const host = req.get('host');
+  if (!host) return DEFAULT_CANONICAL_ORIGIN;
+  return `${proto}://${host}`;
+}
+
+app.get('/robots.txt', (req, res) => {
+  const origin = getPublicOrigin(req);
+  res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${origin}/sitemap.xml\n`);
+});
+
+app.get('/sitemap.xml', (req, res) => {
+  const origin = getPublicOrigin(req);
+  const xmlPath = path.join(WEB_ROOT, 'sitemap.xml');
+  if (!fs.existsSync(xmlPath)) return res.status(404).end();
+  const xml = fs.readFileSync(xmlPath, 'utf8').replaceAll(DEFAULT_CANONICAL_ORIGIN, origin);
+  res.type('application/xml').send(xml);
+});
+
+const PUBLIC_HTML_PAGES = new Set([
+  '/',
+  '/index.html',
+  '/about-rkgitm.html',
+  '/b-tech.html',
+  '/contact.html',
+  '/courses.html',
+  '/erp.html',
+  '/faculty.html',
+  '/fee-structure.html'
+]);
+
+app.get(Array.from(PUBLIC_HTML_PAGES), (req, res, next) => {
+  const fileName = req.path === '/' ? 'index.html' : req.path.replace(/^\/+/, '');
+  const fullPath = path.join(WEB_ROOT, fileName);
+  if (!fs.existsSync(fullPath)) return next();
+  const origin = getPublicOrigin(req);
+  let html = fs.readFileSync(fullPath, 'utf8').replaceAll(DEFAULT_CANONICAL_ORIGIN, origin);
+  const gscCode = (process.env.GOOGLE_SITE_VERIFICATION || '').trim();
+  if (gscCode && html.indexOf('google-site-verification') === -1) {
+    const safeCode = gscCode.replace(/"/g, '');
+    html = html.replace('</head>', `  <meta name="google-site-verification" content="${safeCode}" />\n</head>`);
+  }
+  res.type('text/html').send(html);
+});
+
+app.use(express.static(WEB_ROOT));
 
 function signToken(payload) {
   const data = Buffer.from(JSON.stringify(payload)).toString('base64url');
