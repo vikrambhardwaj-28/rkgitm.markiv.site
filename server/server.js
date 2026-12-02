@@ -42,20 +42,26 @@ app.get('/sitemap.xml', (req, res) => {
   res.type('application/xml').send(xml);
 });
 
-const PUBLIC_HTML_PAGES = new Set([
-  '/',
-  '/index.html',
-  '/about-rkgitm.html',
-  '/b-tech.html',
-  '/contact.html',
-  '/courses.html',
-  '/erp.html',
-  '/faculty.html',
-  '/fee-structure.html'
-]);
+const CLEAN_PAGE_MAP = {
+  '/': 'index.html',
+  '/about-rkgitm': 'about-rkgitm.html',
+  '/b-tech': 'b-tech.html',
+  '/contact': 'contact.html',
+  '/courses': 'courses.html',
+  '/erp': 'erp.html',
+  '/faculty': 'faculty.html',
+  '/fee-structure': 'fee-structure.html'
+};
 
-app.get(Array.from(PUBLIC_HTML_PAGES), (req, res, next) => {
-  const fileName = req.path === '/' ? 'index.html' : req.path.replace(/^\/+/, '');
+app.get(['/index.html', '/about-rkgitm.html', '/b-tech.html', '/contact.html', '/courses.html', '/erp.html', '/faculty.html', '/fee-structure.html'], (req, res) => {
+  const qsIndex = req.url.indexOf('?');
+  const qs = qsIndex >= 0 ? req.url.slice(qsIndex) : '';
+  const target = req.path === '/index.html' ? '/' : req.path.replace(/\.html$/, '');
+  res.redirect(301, target + qs);
+});
+
+app.get(Object.keys(CLEAN_PAGE_MAP), (req, res, next) => {
+  const fileName = CLEAN_PAGE_MAP[req.path];
   const fullPath = path.join(WEB_ROOT, fileName);
   if (!fs.existsSync(fullPath)) return next();
   const origin = getPublicOrigin(req);

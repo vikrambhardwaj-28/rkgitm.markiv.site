@@ -1,7 +1,7 @@
 (function () {
   function getCurrentPage() {
-    var path = window.location.pathname.split('/').pop() || 'index.html';
-    return path === '' ? 'index.html' : path;
+    var path = window.location.pathname.replace(/\/+$/, '').split('/').pop() || '';
+    return path.replace(/\.html$/, '') || 'index';
   }
 
   function renderHeader() {
@@ -17,24 +17,24 @@
       <div class="top-bar">
         <div class="container top-bar-inner">
           <ul class="top-links">
-            <li><a href="contact.html#enquiry">GRIEVANCE ONLINE FORM</a></li>
-            <li><a href="about-rkgitm.html#facilities">GRIEVANCE CELL</a></li>
+            <li><a href="/contact#enquiry">GRIEVANCE ONLINE FORM</a></li>
+            <li><a href="/about-rkgitm#facilities">GRIEVANCE CELL</a></li>
             <li><a href="https://www.rkgitm.ac.in/wp-content/uploads/2022/05/mandatory-disclosure-rkgitm-ak-19-2.pdf" target="_blank" rel="noopener">MANDATORY DISCLOSURE</a></li>
-            <li><a href="faculty.html">FACULTY</a></li>
-            <li><a href="about-rkgitm.html#facilities">ANTI RAGGING</a></li>
+            <li><a href="/faculty">FACULTY</a></li>
+            <li><a href="/about-rkgitm#facilities">ANTI RAGGING</a></li>
             <li><a href="https://www.rkgitm.ac.in/wp-content/uploads/2026/04/NIRF-2026.pdf" target="_blank" rel="noopener">NIRF</a></li>
-            <li><a href="contact.html">CONTACT</a></li>
+            <li><a href="/contact">CONTACT</a></li>
           </ul>
           <div class="top-actions">
-            <a href="erp.html" class="btn-top-erp"><i class="fa-solid fa-graduation-cap"></i> RKGITM ERP</a>
-            <a href="contact.html#enquiry" class="btn-top-apply">APPLY ONLINE <i class="fa-regular fa-circle-right"></i></a>
+            <a href="/erp" class="btn-top-erp"><i class="fa-solid fa-graduation-cap"></i> RKGITM ERP</a>
+            <a href="/contact#enquiry" class="btn-top-apply">APPLY ONLINE <i class="fa-regular fa-circle-right"></i></a>
           </div>
         </div>
       </div>
 
       <header class="site-header">
         <div class="container nav-inner">
-          <a href="index.html" class="brand-logo" aria-label="RKGITM Home">
+          <a href="/" class="brand-logo" aria-label="RKGITM Home">
             <img src="assets/images/home/logo.png" alt="Raj Kumar Goel Institute of Technology & Management (RKGITM)" />
           </a>
 
@@ -45,66 +45,66 @@
           <nav class="main-nav" id="mainNav" aria-label="Primary Navigation">
             <ul class="nav-menu">
               <li class="nav-item">
-                <a href="index.html" class="nav-link${activeCls(['index.html'])}">Home</a>
+                <a href="/" class="nav-link${activeCls(['index'])}">Home</a>
               </li>
               <li class="nav-item">
-                <a href="about-rkgitm.html" class="nav-link${activeCls(['about-rkgitm.html'])}">About US <i class="fa-solid fa-chevron-down" style="font-size:10px"></i></a>
+                <a href="/about-rkgitm" class="nav-link${activeCls(['about-rkgitm'])}">About US <i class="fa-solid fa-chevron-down" style="font-size:10px"></i></a>
                 <ul class="nav-dropdown">
-                  <li><a href="about-rkgitm.html">About RKGITM</a></li>
-                  <li><a href="about-rkgitm.html#vision">Vision &amp; Mission</a></li>
-                  <li><a href="about-rkgitm.html#achievements">AKTU Top Ranks &amp; Awards</a></li>
-                  <li><a href="about-rkgitm.html#facilities">Campus Facilities</a></li>
-                  <li><a href="index.html#life-at-rkgitm">Life at RKGITM</a></li>
+                  <li><a href="/about-rkgitm">About RKGITM</a></li>
+                  <li><a href="/about-rkgitm#vision">Vision &amp; Mission</a></li>
+                  <li><a href="/about-rkgitm#achievements">AKTU Top Ranks &amp; Awards</a></li>
+                  <li><a href="/about-rkgitm#facilities">Campus Facilities</a></li>
+                  <li><a href="/#life-at-rkgitm">Life at RKGITM</a></li>
                 </ul>
               </li>
               <li class="nav-item">
-                <a href="courses.html" class="nav-link${activeCls(['courses.html', 'b-tech.html'])}">Courses <i class="fa-solid fa-chevron-down" style="font-size:10px"></i></a>
+                <a href="/courses" class="nav-link${activeCls(['courses', 'b-tech'])}">Courses <i class="fa-solid fa-chevron-down" style="font-size:10px"></i></a>
                 <ul class="nav-dropdown">
-                  <li><a href="b-tech.html">B.Tech Programs</a></li>
-                  <li><a href="courses.html">All Courses &amp; Seat Matrix</a></li>
-                  <li><a href="b-tech.html#cse">Computer Science Engineering (240)</a></li>
-                  <li><a href="b-tech.html#aiml">CSE - Artificial Intelligence &amp; ML (60)</a></li>
-                  <li><a href="b-tech.html#it">Information Technology (30)</a></li>
-                  <li><a href="b-tech.html#ece">Electronics &amp; Communication (30)</a></li>
+                  <li><a href="/b-tech">B.Tech Programs</a></li>
+                  <li><a href="/courses">All Courses &amp; Seat Matrix</a></li>
+                  <li><a href="/b-tech#cse">Computer Science Engineering (240)</a></li>
+                  <li><a href="/b-tech#aiml">CSE - Artificial Intelligence &amp; ML (60)</a></li>
+                  <li><a href="/b-tech#it">Information Technology (30)</a></li>
+                  <li><a href="/b-tech#ece">Electronics &amp; Communication (30)</a></li>
                 </ul>
               </li>
               <li class="nav-item">
-                <a href="faculty.html" class="nav-link${activeCls(['faculty.html'])}">Faculty <i class="fa-solid fa-chevron-down" style="font-size:10px"></i></a>
+                <a href="/faculty" class="nav-link${activeCls(['faculty'])}">Faculty <i class="fa-solid fa-chevron-down" style="font-size:10px"></i></a>
                 <ul class="nav-dropdown">
-                  <li><a href="faculty.html">All Faculty Directory (44)</a></li>
-                  <li><a href="faculty.html?dept=APPLIED%20SCIENCE%20AND%20HUMANITIES">Applied Science &amp; Humanities</a></li>
-                  <li><a href="faculty.html?dept=COMPUTER%20SCIENCE%20AND%20ENGINEERING">Computer Science &amp; Engineering</a></li>
-                  <li><a href="faculty.html?dept=INFORMATION%20TECHNOLOGY">Information Technology</a></li>
-                  <li><a href="faculty.html?dept=ELECTRONICS%20AND%20COMMUNICATION%20ENGG.">Electronics &amp; Communication</a></li>
-                  <li><a href="faculty.html?dept=ELECTRICAL%20AND%20ELECTRONICS%20ENGG.">Electrical &amp; Electronics</a></li>
-                  <li><a href="faculty.html?dept=MECHANICAL%20ENGG.">Mechanical Engineering</a></li>
+                  <li><a href="/faculty">All Faculty Directory (44)</a></li>
+                  <li><a href="/faculty?dept=APPLIED%20SCIENCE%20AND%20HUMANITIES">Applied Science &amp; Humanities</a></li>
+                  <li><a href="/faculty?dept=COMPUTER%20SCIENCE%20AND%20ENGINEERING">Computer Science &amp; Engineering</a></li>
+                  <li><a href="/faculty?dept=INFORMATION%20TECHNOLOGY">Information Technology</a></li>
+                  <li><a href="/faculty?dept=ELECTRONICS%20AND%20COMMUNICATION%20ENGG.">Electronics &amp; Communication</a></li>
+                  <li><a href="/faculty?dept=ELECTRICAL%20AND%20ELECTRONICS%20ENGG.">Electrical &amp; Electronics</a></li>
+                  <li><a href="/faculty?dept=MECHANICAL%20ENGG.">Mechanical Engineering</a></li>
                 </ul>
               </li>
               <li class="nav-item">
-                <a href="fee-structure.html" class="nav-link${activeCls(['fee-structure.html'])}">Admissions &amp; Fees <i class="fa-solid fa-chevron-down" style="font-size:10px"></i></a>
+                <a href="/fee-structure" class="nav-link${activeCls(['fee-structure'])}">Admissions &amp; Fees <i class="fa-solid fa-chevron-down" style="font-size:10px"></i></a>
                 <ul class="nav-dropdown">
-                  <li><a href="fee-structure.html">Fee Structure (2026-27)</a></li>
-                  <li><a href="fee-structure.html#hostel-fee">Hostel Fee Structure</a></li>
-                  <li><a href="fee-structure.html#bank-details">Bank Details (RTGS / NEFT)</a></li>
-                  <li><a href="courses.html#eligibility">Eligibility Criteria</a></li>
-                  <li><a href="contact.html#enquiry">Apply Now / Enquiry</a></li>
+                  <li><a href="/fee-structure">Fee Structure (2026-27)</a></li>
+                  <li><a href="/fee-structure#hostel-fee">Hostel Fee Structure</a></li>
+                  <li><a href="/fee-structure#bank-details">Bank Details (RTGS / NEFT)</a></li>
+                  <li><a href="/courses#eligibility">Eligibility Criteria</a></li>
+                  <li><a href="/contact#enquiry">Apply Now / Enquiry</a></li>
                 </ul>
               </li>
               <li class="nav-item">
-                <a href="index.html#recruiters" class="nav-link">Placements</a>
+                <a href="/#recruiters" class="nav-link">Placements</a>
               </li>
               <li class="nav-item">
-                <a href="contact.html" class="nav-link${activeCls(['contact.html'])}">Contact</a>
+                <a href="/contact" class="nav-link${activeCls(['contact'])}">Contact</a>
               </li>
             </ul>
 
-            <a href="erp.html" class="nav-erp-cta${activeCls(['erp.html'])}">
+            <a href="/erp" class="nav-erp-cta${activeCls(['erp'])}">
               <i class="fa-solid fa-laptop-code"></i> RKGITM ERP <span class="erp-badge">NEW</span>
             </a>
           </nav>
         </div>
       </header>
-      <a href="erp.html" class="floating-erp-tab" title="Open RKGITM ERP Portal"><i class="fa-solid fa-graduation-cap"></i> RKGITM ERP PORTAL</a>
+      <a href="/erp" class="floating-erp-tab" title="Open RKGITM ERP Portal"><i class="fa-solid fa-graduation-cap"></i> RKGITM ERP PORTAL</a>
     `;
   }
 
@@ -120,7 +120,7 @@
               <p style="font-size:13.8px;color:#c7cad1;margin:0 0 14px;">
                 We RKGITM, were earlier RKGITW (established in 2008) where we imparted technical education based on the philosophy of Teach a girl Teach a family. Now converted into Co-ed Institute RKGITM (from 2016-17), affiliated to Dr. APJ AKTU Lucknow &amp; approved by AICTE, New Delhi (College Code: 333).
               </p>
-              <a href="erp.html" class="btn-rk btn-rk-red" style="padding:8px 16px;font-size:13px;">
+              <a href="/erp" class="btn-rk btn-rk-red" style="padding:8px 16px;font-size:13px;">
                 <i class="fa-solid fa-graduation-cap"></i> Open RKGITM ERP Portal
               </a>
             </div>
@@ -128,22 +128,22 @@
             <div class="footer-col">
               <h3>ABOUT US</h3>
               <ul class="footer-links">
-                <li><a href="about-rkgitm.html">About RKGITM</a></li>
-                <li><a href="about-rkgitm.html#vision">Vision &amp; Mission</a></li>
-                <li><a href="b-tech.html">B.Tech Programs</a></li>
-                <li><a href="courses.html">All Courses &amp; Intake</a></li>
-                <li><a href="fee-structure.html">Fee Structure 2026-27</a></li>
-                <li><a href="index.html#life-at-rkgitm">Life at RKGITM</a></li>
+                <li><a href="/about-rkgitm">About RKGITM</a></li>
+                <li><a href="/about-rkgitm#vision">Vision &amp; Mission</a></li>
+                <li><a href="/b-tech">B.Tech Programs</a></li>
+                <li><a href="/courses">All Courses &amp; Intake</a></li>
+                <li><a href="/fee-structure">Fee Structure 2026-27</a></li>
+                <li><a href="/#life-at-rkgitm">Life at RKGITM</a></li>
               </ul>
             </div>
 
             <div class="footer-col">
               <h3>QUICK LINKS</h3>
               <ul class="footer-links">
-                <li><a href="erp.html"><strong style="color:#ffd43b">RKGITM ERP Login</strong></a></li>
-                <li><a href="faculty.html">Faculty Directory</a></li>
-                <li><a href="contact.html#enquiry">Admission Enquiry Form</a></li>
-                <li><a href="fee-structure.html#bank-details">Bank Details (PNB)</a></li>
+                <li><a href="/erp"><strong style="color:#ffd43b">RKGITM ERP Login</strong></a></li>
+                <li><a href="/faculty">Faculty Directory</a></li>
+                <li><a href="/contact#enquiry">Admission Enquiry Form</a></li>
+                <li><a href="/fee-structure#bank-details">Bank Details (PNB)</a></li>
                 <li><a href="https://www.rkgitm.ac.in/wp-content/uploads/2026/01/RKGITM-EOA-Report-2025-26.pdf" target="_blank" rel="noopener">AICTE Approval 2025-26</a></li>
                 <li><a href="https://www.rkgitm.ac.in/wp-content/uploads/2026/04/NIRF-2026.pdf" target="_blank" rel="noopener">NIRF Report 2026</a></li>
               </ul>
