@@ -113,14 +113,24 @@
 
             <div class="mobile-drawer-actions">
               <a href="/contact#enquiry" class="btn-rk btn-rk-red mobile-drawer-apply"><i class="fa-regular fa-circle-right"></i> APPLY ONLINE 2026-27</a>
+              <div class="mobile-drawer-social">
+                <a href="https://twitter.com/rkgitm" target="_blank" rel="noopener" class="soc-tw" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+                <a href="https://www.youtube.com/@rkgitmghaziabad" target="_blank" rel="noopener" class="soc-yt" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                <a href="https://wa.me/917309929051" target="_blank" rel="noopener" class="soc-wa" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+              </div>
               <div class="mobile-drawer-contact">
-                <div><i class="fa-solid fa-phone"></i> +91-9310089953 &bull; (0120) 2784779</div>
+                <div><i class="fa-solid fa-phone"></i> +91-7309929051 &bull; (0120) 2784779</div>
                 <div><i class="fa-solid fa-envelope"></i> info@rkgitm.ac.in</div>
               </div>
             </div>
           </nav>
         </div>
       </header>
+      <div class="rk-social-float" aria-label="RKGITM Social Links">
+        <a href="https://twitter.com/rkgitm" target="_blank" rel="noopener" class="soc-tw" title="Follow on Twitter / X" aria-label="Twitter"><i class="fa-brands fa-twitter"></i></a>
+        <a href="https://www.youtube.com/@rkgitmghaziabad" target="_blank" rel="noopener" class="soc-yt" title="Watch on YouTube" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+        <a href="https://wa.me/917309929051" target="_blank" rel="noopener" class="soc-wa" title="Chat on WhatsApp (+91-7309929051)" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+      </div>
       <a href="/erp" class="floating-erp-tab" title="Open RKGITM ERP Portal"><i class="fa-solid fa-graduation-cap"></i> RKGITM ERP PORTAL</a>
     `;
   }
@@ -183,6 +193,11 @@
               <div class="footer-contact-item">
                 <i class="fa-solid fa-envelope"></i>
                 <span>info@rkgitm.ac.in<br>director@rkgitm.ac.in</span>
+              </div>
+              <div class="footer-social-row">
+                <a href="https://twitter.com/rkgitm" target="_blank" rel="noopener" class="soc-tw" aria-label="Twitter" title="Twitter / X"><i class="fa-brands fa-twitter"></i></a>
+                <a href="https://www.youtube.com/@rkgitmghaziabad" target="_blank" rel="noopener" class="soc-yt" aria-label="YouTube" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                <a href="https://wa.me/917309929051" target="_blank" rel="noopener" class="soc-wa" aria-label="WhatsApp" title="WhatsApp (+91-7309929051)"><i class="fa-brands fa-whatsapp"></i></a>
               </div>
             </div>
           </div>

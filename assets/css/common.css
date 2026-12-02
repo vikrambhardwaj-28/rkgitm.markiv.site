@@ -626,6 +626,59 @@ img {
   gap: 10px;
 }
 
+/* Right-Edge Sticky Social Bar (Twitter, YouTube, WhatsApp — matching rkgitm.ac.in) */
+.rk-social-float {
+  position: fixed;
+  right: 0;
+  top: 32%;
+  z-index: 940;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -3px 6px 18px rgba(0, 0, 0, 0.2);
+  border-radius: 8px 0 0 8px;
+  overflow: hidden;
+}
+
+.rk-social-float a {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 19px;
+}
+
+.rk-social-float a:hover,
+.footer-social-row a:hover,
+.mobile-drawer-social a:hover {
+  filter: brightness(1.1);
+  transform: translateX(-2px);
+}
+
+.soc-tw { background: #1da1f2; color: #ffffff; }
+.soc-yt { background: #ff0000; color: #ffffff; }
+.soc-wa { background: #25d366; color: #ffffff; }
+
+.footer-social-row,
+.mobile-drawer-social {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.footer-social-row a,
+.mobile-drawer-social a {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: #ffffff;
+}
+
 /* Floating Bottom-Right ERP Quick Pill */
 .floating-erp-tab {
   position: fixed;
@@ -931,6 +984,14 @@ img {
 }
 
 @media (max-width: 767px) {
+  .rk-social-float {
+    top: 30%;
+  }
+  .rk-social-float a {
+    width: 38px;
+    height: 38px;
+    font-size: 17px;
+  }
   .container {
     padding: 0 15px;
   }

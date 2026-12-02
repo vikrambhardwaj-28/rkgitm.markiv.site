@@ -150,7 +150,7 @@
               <li><strong>Cloud MongoDB Backend:</strong> Powered by Node.js + Express with native MongoDB / MongoDB Atlas support (plus SQLite/Postgres/MySQL fallback).</li>
             </ul>
           </div>
-          <div class="erp-aside-help">Helpdesk: info@rkgitm.ac.in &bull; +91-9310089953</div>
+          <div class="erp-aside-help">Helpdesk: <a href="mailto:info@rkgitm.ac.in" style="color:#ffd43b;">info@rkgitm.ac.in</a> &bull; <a href="tel:+917309929051" style="color:#ffd43b;font-weight:700;">+91-7309929051</a></div>
         </div>
 
         <div class="erp-login-form-box">
